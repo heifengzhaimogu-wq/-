@@ -319,7 +319,7 @@ function makeCutout(input,mask){
 }
 // Independent, pre-cropped studio images. No canvas source rectangle crosses an atlas boundary.
 const studioAmbient=['#855ab7','#d9a360','#a92c43','#e4c6a2','#b190db','#708952','#e99036','#bf849b',"#dfbed0","#a48452","#b9bb6d","#b95965","#ec8290","#d6a9a7","#f2e4d1","#c2c6e7"];
-let studioPersonBuffer=null;
+let studioPersonBuffer=null,studioThumbBuffer=null;
 
 function newBackdrop(ctx,i){
  const [light,dark]=studioColors[i];grad(ctx,0,0,900,1200,[[0,dark],[.47,light],[1,dark]]);
@@ -343,7 +343,9 @@ function drawStudioPerson(ctx,i,z,px,py,backdrop=true){
  let sc=Math.min(p.w/bw,p.h/bh)*z,dw=bw*sc,dh=bh*sc,x=p.x*900-dw/2+px*4,y=p.y+py*3.6;
  // Short portraits should not appear to float. Preserve the original body rather than inventing pixels.
  if(y+dh<1200)y=1202-dh;
- if(!studioPersonBuffer)studioPersonBuffer=document.createElement('canvas');let buf=studioPersonBuffer,ww=bw,hh=bh;
+ // Thumbnail illumination is calculated at display resolution; full-size exports retain original detail.
+ let thumbnail=ctx.canvas.width<=400,ratio=thumbnail?Math.min(1,520/Math.max(bw,bh)):1;
+ let buf=thumbnail?(studioThumbBuffer||(studioThumbBuffer=document.createElement('canvas'))):(studioPersonBuffer||(studioPersonBuffer=document.createElement('canvas'))),ww=Math.max(1,Math.round(bw*ratio)),hh=Math.max(1,Math.round(bh*ratio));
  if(buf.width!==ww||buf.height!==hh){buf.width=ww;buf.height=hh}
  let g=buf.getContext('2d');g.clearRect(0,0,ww,hh);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(source,bx,by,bw,bh,0,0,ww,hh);
  // Subtle illumination spill on the existing silhouette: no artificial stroke or heavy drop shadow.
@@ -509,11 +511,11 @@ function draw(target,index,mini=false){
  }
  if(!mini)drawStickers(ctx);ctx.restore()
 }
-function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw(cv,active);if(!$('creative').hidden)draw($('lookPreview'),active);clearTimeout(thumbTimer);thumbTimer=setTimeout(refreshPreviews,140);if(previewReady&&!restoring){clearTimeout(undoTimer);undoTimer=setTimeout(checkpoint,220)}})}
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(templateChosen)draw(cv,active);if(!$('creative').hidden)draw($('lookPreview'),active);clearTimeout(thumbTimer);thumbTimer=setTimeout(refreshPreviews,140);if(previewReady&&!restoring){clearTimeout(undoTimer);undoTimer=setTimeout(checkpoint,220)}})}
 function renderChips(){ $('tagcount').textContent='已选择 '+tags.length+' / 3 · 点击关键词选择或取消，也可以自定义';let el=$('chips');el.textContent='';allTags.forEach(t=>{let b=document.createElement('button');b.textContent=t;b.className='chip'+(tags.includes(t)?' active':'');b.type='button';b.onclick=()=>{if(tags.includes(t))tags=tags.filter(x=>x!==t);else if(tags.length<3)tags.push(t);else{return notify('最多选择3个关键词，请先取消一个。')}renderChips();schedule()};el.append(b)})}
-palette.forEach((p,i)=>{let b=document.createElement('button');b.className='style';b.type='button';let c=document.createElement('canvas');c.width=300;c.height=400;b.append(c);let s=document.createElement('strong');s.textContent=p.name;b.append(s);b.setAttribute('aria-label',p.name+' 封面');b.onclick=()=>{if(active!==i){artChoice=layoutChoice=titleColor='auto';for(let id of ['artChoices','layoutChoices','colorChoices'])Array.from($(id).children).forEach(b=>b.classList.toggle('active',b.dataset.value==='auto'))}active=i;revealFinal();$('templateSelected').textContent='已选择：'+p.name;document.querySelectorAll('.style').forEach((v,j)=>v.classList.toggle('selected',j===i));setMode(true,true);schedule()};$('styles').append(b);draw(c,i,true)});
+palette.forEach((p,i)=>{let b=document.createElement('button');b.className='style';b.type='button';let c=document.createElement('canvas');c.width=300;c.height=400;b.append(c);let s=document.createElement('strong');s.textContent=p.name;b.append(s);b.setAttribute('aria-label',p.name+' 封面');b.onclick=()=>{if(active!==i){artChoice=layoutChoice=titleColor='auto';for(let id of ['artChoices','layoutChoices','colorChoices'])Array.from($(id).children).forEach(b=>b.classList.toggle('active',b.dataset.value==='auto'))}active=i;revealFinal();$('templateSelected').textContent='已选择：'+p.name;document.querySelectorAll('.style').forEach((v,j)=>v.classList.toggle('selected',j===i));setMode(true,true);schedule()};$('styles').append(b)});
 function notify(v){$('notice').textContent=v;$('flowNotice').textContent=v; if(v&&innerWidth<=760){let t=document.createElement('div');t.textContent=v;t.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;padding:12px 15px;border-radius:10px;background:#432955;color:white;font-size:13px;text-align:center;z-index:20';document.body.append(t);setTimeout(()=>t.remove(),3500)};if(v) setTimeout(()=>{if($('notice').textContent===v)$('notice').textContent='';if($('flowNotice').textContent===v)$('flowNotice').textContent=''},6000)}
-$('upload').onclick=()=>$('photo').click();$('photo').onchange=()=>{let f=$('photo').files[0];if(!f)return;let url=URL.createObjectURL(f),im=new Image();im.onload=()=>{photo=im;filteredCache=null;filterThumbPhoto=null;cutout=null;preparePerson(im);URL.revokeObjectURL(url);$('upload').textContent='✓ 已上传照片 · 点击更换';$('editorUpload').textContent='✓ 已上传 · 更换照片';$('mobileUpload').textContent='更换照片';$('previewState').textContent='你的封面 · 实时预览';$('zoom').value=100;$('px').value=0;$('py').value=0;update();refreshTemplateCards();draw(cv,active);if(!$('creative').hidden)draw($('lookPreview'),active);schedule()};im.onerror=()=>{URL.revokeObjectURL(url);alert('无法读取此照片，请尝试选择 JPG 或 PNG 格式。')};im.src=url};
+$('upload').onclick=()=>$('photo').click();$('photo').onchange=()=>{let f=$('photo').files[0];if(!f)return;let url=URL.createObjectURL(f),im=new Image();im.onload=()=>{photo=im;filteredCache=null;filterThumbPhoto=null;cutout=null;preparePerson(im);URL.revokeObjectURL(url);$('upload').textContent='✓ 已上传照片 · 点击更换';$('editorUpload').textContent='✓ 已上传 · 更换照片';$('mobileUpload').textContent='更换照片';$('previewState').textContent='你的封面 · 实时预览';$('zoom').value=100;$('px').value=0;$('py').value=0;update();refreshTemplateCards();if(templateChosen)draw(cv,active);if(!$('creative').hidden)draw($('lookPreview'),active);schedule()};im.onerror=()=>{URL.revokeObjectURL(url);alert('无法读取此照片，请尝试选择 JPG 或 PNG 格式。')};im.src=url};
 function update(){for(let x of ['zoom','px','py','size','ty'])$(x+'v').value=$(x).value+(['zoom','size'].includes(x)?'%':'');schedule()}
 ['name','headline','zoom','px','py','size','ty'].forEach(x=>$(x).addEventListener('input',update));
 $('add').onclick=()=>{let t=$('custom').value.trim();if(!t)return;if(tags.length>=3&&!tags.includes(t)){notify('最多选择3个关键词。');return}if(!allTags.includes(t))allTags.push(t);if(!tags.includes(t))tags.push(t);$('custom').value='';renderChips();schedule()};
@@ -534,14 +536,20 @@ async function uploadExhibition(){
  try{await Promise.all([artFontsReady,artPathsReady]);const name=$('name').value.trim(),title=$('headline').value.trim(),tagList=[...tags],template=active,store=$('store').value,image=await exhibitionImage();
  const sig=JSON.stringify([name,store,title,tagList,template,image]);if(sig===submittedSignature){submitMessage('这张封面已上传成功，无需重复提交。');return}
  const cred=editCredential(name,store);submissionId=cred.id;submissionSignature=sig;
- const response=await fetch(COVER_API,{method:'POST',headers:{'Content-Type':'application/json',apikey:COVER_KEY},signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(25000):undefined,body:JSON.stringify({action:'submit',id:submissionId,name,title,tags:tagList,template,image,store,editKey:cred.key,consent:true})});let result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||'上传未成功，请重试');
+ const payload=JSON.stringify({action:'submit',id:submissionId,name,title,tags:tagList,template,image,store,editKey:cred.key,consent:true});let result;
+ for(let attempt=0;attempt<2;attempt++){let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000),retry=false;
+  try{const response=await fetch(COVER_API,{method:'POST',headers:{'Content-Type':'application/json',apikey:COVER_KEY},signal:controller.signal,body:payload});result=await response.json();if(response.ok&&result.ok)break;let error=Error(result.error||'上传未成功，请重试');error.transient=response.status===408||response.status===429||response.status>=500;throw error}
+  catch(error){retry=attempt===0&&(error.transient===true||error.name==='AbortError'||error instanceof TypeError||error instanceof SyntaxError);if(!retry)throw error}
+  finally{clearTimeout(timer)}
+  if(retry){submitMessage('网络有些波动，正在自动重试同步；你可以先保存高清图片。');await new Promise(r=>setTimeout(r,1000+Math.random()*1200));if(!$('consent').checked)throw Error('已取消同步')}
+ }
  submittedSignature=sig;submitMessage('✓ 已同步现场大屏，无需重复操作。')
  }catch(e){submitMessage('上传失败：'+(e.message||'请检查网络后重试')+'。个人下载不受影响。')}
  finally{submitting=false;consentSync($('consent').checked);$('submitGallery').textContent=$('modalSubmit').textContent='重试同步'}
 }
 $('submitGallery').onclick=$('modalSubmit').onclick=uploadExhibition;
 $('custom').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('add').click()}});renderChips();update();draw(cv,active);
-function redrawAll(){let e=$('artStatus');if(e)e.textContent=Object.keys(window.COVER_ART||{}).length>=4?'艺术字资源已加载 · 选中任一款即可替换封面标题':'艺术字资源加载中 · 暂时使用内置字体';refreshPreviews(true);draw(cv,active);if(!$('creative').hidden)draw($('lookPreview'),active)}
+function redrawAll(){let e=$('artStatus');if(e)e.textContent=Object.keys(window.COVER_ART||{}).length>=4?'艺术字资源已加载 · 选中任一款即可替换封面标题':'艺术字资源加载中 · 暂时使用内置字体';refreshPreviews(true);if(templateChosen)draw(cv,active);if(!$('creative').hidden)draw($('lookPreview'),active)}
 const artFontsReady=document.fonts?Promise.allSettled(['CoverElegant','CoverBrush','CoverFlow','CoverModern'].map(f=>document.fonts.load('400 50px "'+f+'"','闪耀时刻'))).then(redrawAll):Promise.resolve();
 const popularTitles=["闪耀时刻","成为自己的光","每一步都算数","万象新生","热爱有声","从容生长","向未知出发","向上生长","不被定义","美好正在发生","勇敢做自己","值得被看见"];
 function syncTitle(){const v=$('headline').value.trim();$('titlePreset').value=Array.from($('titlePreset').options).some(o=>o.value===v)?v:'';document.querySelectorAll('#titlePicks button').forEach(b=>b.classList.toggle('active',b.textContent===v));schedule()}
@@ -563,7 +571,29 @@ function revealFinal(){
 }
 function openCreative(){if(!templateChosen){notify('请先选定一款封面。');if(templatesShown)$('templates').scrollIntoView({behavior:'smooth'});else showTemplates();return}setMode(true,true)}
 function setMode(diy,scroll=false){$('creative').hidden=!diy;$('advancedAdjust').hidden=!diy;$('navCreative').hidden=!diy;$('quickMode').classList.toggle('active',!diy);$('diyMode').classList.toggle('active',diy);if(diy&&scroll)$('creative').scrollIntoView({behavior:'smooth'});schedule()}
-function refreshTemplateCards(){let count=0;document.querySelectorAll('.style canvas').forEach((c,i)=>{try{let oldA=artChoice,oldL=layoutChoice,oldC=titleColor;try{if(i!==active){artChoice='auto';layoutChoice='auto';titleColor='auto'}draw(c,i,!photo)}finally{artChoice=oldA;layoutChoice=oldL;titleColor=oldC}c.dataset.source=photo?'personal':'demo';count++}catch(e){console.error('模板预览失败',i,e);c.dataset.source='error';let x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height)}});$('templateStatus').textContent=photo?(count===16?(studioEnabled&&segState==='processing'?'16/16 款原图预览 · 正在智能抠图，完成后自动换成专属影棚':studioEnabled&&cutout?'已生成 16/16 款智能影棚封面 · 请选择一款':(studioEnabled&&segState==='failed'?'智能抠图暂不可用 · 已保留原照片生成16款':'已生成 16/16 款原照片封面 · 请选择一款')):'已更新 '+count+'/16 款，预览异常可重新上传'):'当前为示例封面 · 上传照片后，16款将全部展示你的照片';return count}
+// Render personalized thumbnails in small batches, yielding between them so touch and scroll stay responsive.
+let cardGeneration=0,lastTemplateRenderMs=0,maxTemplateBatchMs=0;
+function refreshTemplateCards(){
+ if(!templatesShown)return;
+ let token=++cardGeneration,cards=[...document.querySelectorAll('.style canvas')],count=0,j=0,started=performance.now();maxTemplateBatchMs=0;
+ $('styles').setAttribute('aria-busy','true');
+ const state=()=>photo?(studioEnabled&&segState==='processing'?'正在智能抠图 · 可先浏览原图封面':studioEnabled&&cutout?'智能影棚封面':studioEnabled&&segState==='failed'?'原图封面 · 自动抠图暂不可用':'原图封面'):'示例封面';
+ function batch(){
+  if(token!==cardGeneration)return;
+  let before=performance.now(),n=0;
+  while(j<cards.length&&n<2){
+   let i=j++,c=cards[i],oldA=artChoice,oldL=layoutChoice,oldC=titleColor;
+   try{if(i!==active){artChoice='auto';layoutChoice='auto';titleColor='auto'}draw(c,i,!photo);c.dataset.source=photo?'personal':'demo';count++}
+   catch(e){console.error('模板预览失败',i,e);c.dataset.source='error';let x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height)}
+   finally{artChoice=oldA;layoutChoice=oldL;titleColor=oldC}
+   n++;if(performance.now()-before>50)break;
+  }
+  maxTemplateBatchMs=Math.max(maxTemplateBatchMs,Math.round(performance.now()-before));
+  $('templateStatus').textContent='已生成 '+count+'/'+cards.length+' 款'+state()+(j<cards.length?' · 正在逐款更新…':count===cards.length?' · 请选择一款':' · 部分预览异常，可重新上传');
+  if(j<cards.length)requestAnimationFrame(batch);else{$('styles').setAttribute('aria-busy','false');lastTemplateRenderMs=Math.round(performance.now()-started)}
+ }
+ $('templateStatus').textContent='正在为你生成16款封面…';requestAnimationFrame(batch);
+}
 function refreshPreviews(force=false){if(templatesShown)refreshTemplateCards();if($('creative').hidden&&!force)return;
  let prevMini=renderIsMini;renderIsMini=false;let phrase=$('headline').value.trim()||'闪耀时刻';for(let b of $('artChoices').children){let c=b.querySelector('canvas');if(!c)continue;let k=b.dataset.value==='auto'?artKeys[active]:b.dataset.value,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle=titleColor==='auto'||titleColor==='#39224e'?'#f5eef9':'#39224e';x.fillRect(0,0,c.width,c.height);let n=Math.min(41,(c.width-12)/Math.max(1,rowWidth(k,phrase)));x.save();x.translate(c.width/2,(c.height-n)/2);artRow(x,phrase,k,n,'center','#512f72',3);x.restore()}renderIsMini=prevMini;
  let key=$('filterStrength').value;if(!force&&filterThumbPhoto===photo&&filterThumbKey===key)return;filterThumbPhoto=photo;filterThumbKey=key;let src=photo||demoPhoto;if(!src?.naturalWidth)return;let small=document.createElement('canvas');small.width=small.height=96;let x=small.getContext('2d'),sw=src.naturalWidth,sh=src.naturalHeight,sc=Math.max(96/sw,96/sh);x.drawImage(src,(96-sw*sc)/2,(96-sh*sc)/2,sw*sc,sh*sc);let old=filterChoice,cache=filteredCache;for(let b of $('filterChoices').children){let c=b.querySelector('canvas');if(!c)continue;filterChoice=b.dataset.value;let z=filteredPhoto(small);c.getContext('2d').drawImage(z,0,0,96,96)}filterChoice=old;filteredCache=cache;
