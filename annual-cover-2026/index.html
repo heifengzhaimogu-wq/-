@@ -460,80 +460,78 @@ function coverTheme(ctx,x,y,w,col,align='left'){fitText(ctx,'理想在场 · 万
 function darkFoot(ctx,col='#201427'){grad(ctx,0,0,0,1200,[[0,col+'00'],[.62,col+'00'],[.83,col+'82'],[1,col+'ed']])}
 function editorialSide(ctx,col='#291436',left=true,strength='b0'){grad(ctx,0,0,900,0,left?[[0,col+strength],[.36,col+'38'],[.62,col+'00'],[1,col+'00']]:[[0,col+'00'],[.45,col+'00'],[.68,col+'40'],[1,col+strength]])}
 function headerMist(ctx,col){grad(ctx,0,0,0,1200,[[0,col+'cc'],[.21,col+'14'],[.39,col+'00'],[1,col+'00']])}
+// V22 — approved yearbook layouts. Original photos, template indexes, export and API remain intact.
+const v22Pos=[
+ [.61,255,1450,1010],[.48,145,1880,1300],[.50,140,1430,900],[.76,215,1420,960],
+ [.61,235,1450,980],[.39,270,1390,900],[.52,320,1330,890],[.58,265,1510,1080],
+ [.56,235,2090,1450],[.49,300,1310,820],[.68,300,1540,1050],[.65,282,1420,920],
+ [.35,320,1390,980],[.56,294,1880,1250],[.65,290,1320,920],[.60,265,1470,1020]
+];
+v22Pos.forEach((q,i)=>Object.assign(studioPos[i],{x:q[0],y:q[1],h:q[2],w:q[3]}));
+artKeys.splice(0,16,'elegant','elegant','modern','elegant','flow','flow','modern','brush','elegant','elegant','brush','elegant','brush','flow','brush','brush');
+palette[2].name='年度封面人物';palette[11].name='2026年度特刊';palette[13].name='璀璨';palette[15].name='下一站 · 新生';
+if(!allTags.includes('绽放'))allTags.splice(3,0,'绽放');
+function v22Ribbon(ctx,col,start,wide=35,dir=1){
+ ctx.save();ctx.beginPath();ctx.moveTo(-90,start+160);ctx.bezierCurveTo(190,start-90*dir,510,start+290*dir,1020,start-180);let g=ctx.createLinearGradient(0,start-160,900,start+180);g.addColorStop(0,'#ffffff00');g.addColorStop(.36,col);g.addColorStop(.68,col);g.addColorStop(1,'#ffffff00');ctx.shadowColor=col;ctx.shadowBlur=wide*1.6;ctx.strokeStyle=g;ctx.lineWidth=wide*1.9;ctx.globalAlpha=.31;ctx.stroke();ctx.shadowBlur=wide*.7;ctx.lineWidth=wide*.46;ctx.globalAlpha=.83;ctx.stroke();ctx.restore();
+}
+function v22PathRound(ctx,x,y,w,h,r){let [tl,tr,br,bl]=Array.isArray(r)?r:[r,r,r,r];ctx.beginPath();ctx.moveTo(x+tl,y);ctx.lineTo(x+w-tr,y);ctx.quadraticCurveTo(x+w,y,x+w,y+tr);ctx.lineTo(x+w,y+h-br);ctx.quadraticCurveTo(x+w,y+h,x+w-br,y+h);ctx.lineTo(x+bl,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-bl);ctx.lineTo(x,y+tl);ctx.quadraticCurveTo(x,y,x+tl,y);ctx.closePath()}
+function v22Round(ctx,x,y,w,h,r,col){v22PathRound(ctx,x,y,w,h,r);ctx.fillStyle=col;ctx.fill()}
+const v22Noise=(()=>{let c=document.createElement('canvas');c.width=220;c.height=220;let g=c.getContext('2d'),seed=2026;function r(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}for(let n=0;n<900;n++){let a=r(),b=r(),s=r();g.fillStyle='rgba(67,51,63,'+(.04+s*.22)+')';g.fillRect(a*220,b*220,.35+s*1.1,.35+s*1.1)}return c})();
+function v22Paper(ctx){let g=ctx.createLinearGradient(50,0,850,1100);g.addColorStop(0,'#f1f0ef');g.addColorStop(.55,'#d9d9da');g.addColorStop(1,'#bfc1c5');ctx.save();v22PathRound(ctx,54,-60,792,1025,[0,0,100,100]);ctx.clip();ctx.fillStyle=g;ctx.fillRect(50,0,800,1020);ctx.fillStyle=ctx.createPattern(v22Noise,'repeat');ctx.fillRect(54,0,792,970);ctx.restore()}
+function v22Chip(ctx,s,x,y,w,bg,fg,side){let n=Math.min(34,34*(renderIsMini?1:Number($('tagSize').value)/100));v22Round(ctx,x,y,w,55,27,bg);v22Round(ctx,side==='left'?x+7:x+w-45,y+8,38,38,19,'#fff8f2');text(ctx,'+',side==='left'?x+26:x+w-26,y+36,28,'#780a24','center',700);fitText(ctx,s,side==='left'?x+49:x+11,y+38,w-58,n,fg,'left',700,false)}
+function v22Heavy(ctx,s,x,y,w,h,col,italic=false,weight=900,ser=false){ctx.save();ctx.font=(italic?'italic ':'')+weight+' '+h+'px'+(ser?fontSer:fontSans);ctx.textBaseline='top';ctx.textAlign='left';ctx.translate(x,y);let tw=ctx.measureText(s).width;ctx.scale(w/Math.max(1,tw),1);ctx.fillStyle=col;ctx.fillText(s,0,0);ctx.restore()}
+function v22MastGradient(ctx,x,y,w,h,colors){let g=ctx.createLinearGradient(x,y,x+w,y+h);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g}
+function v22Backdrop(ctx,i){
+ drawStudioBackdrop(ctx,i);
+ switch(i){
+ case 0:v22Ribbon(ctx,'#ebc3fb72',525,22);v22Ribbon(ctx,'#a979e443',700,54);break;
+ case 1:v22Ribbon(ctx,'#ffd09c70',370,25);break;
+ case 2:grad(ctx,0,0,0,1200,[[0,'#48030b'],[.65,'#800411'],[1,'#ad001a']]);v22Paper(ctx);break;
+ case 4:grad(ctx,0,0,900,1200,[[0,'#442899'],[.42,'#a88ade'],[.75,'#8355bc'],[1,'#d4a5ed']]);glow(ctx,750,200,550,'#e6dfffad');v22Ribbon(ctx,'#f8dcf5aa',490,40);v22Ribbon(ctx,'#ffc2aa90',735,16);v22Ribbon(ctx,'#c5e7ffaa',870,24);break;
+ case 5:grad(ctx,0,0,900,1200,[[0,'#075b4c'],[.56,'#159b89'],[1,'#86d9ba']]);coverPoly(ctx,[[0,954],[900,640],[900,820],[0,1130]],'#a9e4c852');break;
+ case 6:grad(ctx,0,0,900,1200,[[0,'#78000d'],[.55,'#c90020'],[1,'#970014']]);coverPoly(ctx,[[0,1170],[900,830],[900,865],[0,1200]],'#ffe9c5');break;
+ case 7:grad(ctx,0,0,900,1200,[[0,'#fff7f0'],[.48,'#f6d3dc'],[1,'#f6b7c8']]);break;
+ case 8:glow(ctx,245,275,400,'#ffffff90');break;
+ case 9:grad(ctx,0,0,900,1200,[[0,'#33678d'],[.5,'#669ac1'],[1,'#356b91']]);ctx.save();ctx.translate(450,600);ctx.rotate(-.13);ctx.beginPath();ctx.ellipse(0,20,630,545,0,0,Math.PI*2);ctx.strokeStyle='#f8e8ca';ctx.lineWidth=163;ctx.stroke();ctx.restore();break;
+ case 10:grad(ctx,0,0,900,1200,[[0,'#94113c'],[.6,'#e45c91'],[1,'#fd9db5']]);coverPoly(ctx,[[0,260],[900,35],[900,95],[0,343]],'#ffd4b4');coverPoly(ctx,[[0,840],[900,510],[900,680],[0,1140]],'#ffbdd442');break;
+ case 11:grad(ctx,0,0,900,1200,[[0,'#fbf3e7'],[.62,'#f1e4d5'],[1,'#d9beaa']]);break;
+ case 13:grad(ctx,0,0,900,1200,[[0,'#a598d5'],[.4,'#e9dff5'],[.7,'#baa7e3'],[1,'#f2e7fc']]);v22Ribbon(ctx,'#fff5eebb',310,30);v22Ribbon(ctx,'#dbbbffad',520,50);v22Ribbon(ctx,'#f8f6ffcf',810,18);glow(ctx,650,680,490,'#fff0e4aa');break;
+ case 14:grad(ctx,0,0,900,1200,[[0,'#318e12'],[.45,'#84bc2c'],[1,'#447b17']]);coverPoly(ctx,[[0,230],[900,60],[900,190],[0,420]],'#d6ed8b');coverPoly(ctx,[[0,550],[900,370],[900,455],[0,675]],'#f7f4d9');break;
+ case 15:grad(ctx,0,0,900,1200,[[0,'#c62d17'],[.55,'#e65d32'],[1,'#f2a17b']]);coverPoly(ctx,[[620,0],[900,0],[900,920],[570,1050]],'#ffdfb8');v22Ribbon(ctx,'#fff0d18a',550,5);break;
+ }
+}
 function draw(target,index,mini=false){
  renderIsMini=mini;let ctx=target.getContext('2d');ctx.save();ctx.scale(target.width/900,target.height/1200);
- let i=index,p=editorial[i],demo=!photo,im=photo||(demoSheet.naturalWidth?demoSheet:demoPhoto),title=mini?demoHeads[i]:$('headline').value.trim()||(demo?demoHeads[i]:'我的2026'),name=mini?demoNames[i]:$('name').value.trim()||(demo?demoNames[i]:'你的名字'),ts=mini?demoTags[i]:tags.length?tags:(demo?demoTags[i]:[]),z=mini?1:Number($('zoom').value)/100,px=mini?0:Number($('px').value),py=mini?0:Number($('py').value),m=mini?1:Number($('size').value)/100,off=mini?0:Number($('ty').value);
- const studio=!demo&&studioEnabled&&cutout;slab(ctx,0,0,900,1200,p.bg);
- if(studio)drawStudioBackdrop(ctx,i);else portrait(ctx,im,i,demo,0,0,900,1200,z,px,py,'rect');
- const person=()=>{if(studio)drawStudioPerson(ctx,i,z,px,py,false)};
- const T=(x,y,w,h,c,opt={})=>magazineTitle(ctx,title,i,x,Math.max(25,Math.min((off===0?1130:1170)-h,y+off)),w,h,m,c,opt);
- const N=(x,y,w,c,align='left',n=40,ser=true)=>studioMeta(ctx,name,ts,x,y,w,c,align,n,ser);
- const cream='#fff3de'; 
- const F=(x,y,w,c,align='left')=>coverTheme(ctx,x,y,w,c,align);
- const B=(x,y,w,c)=>fixedBrand(ctx,x,y,w,c);
- const top=(c)=>{B(43,36,150,c);folio(ctx,855,52,430,c,'right')};
- const M=(k,x,y,w,h,c,opt={})=>mastV(ctx,'v21'+k,x,y,w,h,c,opt);
- const bottom=(c)=>darkFoot(ctx,c);
+ const i=index,demo=!photo,im=photo||(demoSheet.naturalWidth?demoSheet:demoPhoto),title=mini?demoHeads[i]:$('headline').value.trim()||(demo?demoHeads[i]:'我的2026'),name=mini?demoNames[i]:$('name').value.trim()||(demo?demoNames[i]:'你的名字'),ts=mini?demoTags[i]:tags.length?tags:(demo?demoTags[i]:[]),z=mini?1:Number($('zoom').value)/100,px=mini?0:Number($('px').value),py=mini?0:Number($('py').value),m=mini?1:Number($('size').value)/100,off=mini?0:Number($('ty').value);
+ const studio=!demo&&studioEnabled&&!!cutout;
+ v22Backdrop(ctx,i);
+ const P=()=>{if(studio){if(i===6){const w=Math.min(900,target.width),h=Math.round(w*4/3),c=document.createElement('canvas');c.width=w;c.height=h;let cg=c.getContext('2d');cg.save();cg.scale(w/900,h/1200);drawStudioPerson(cg,i,z,px,py,false);cg.restore();cg.globalCompositeOperation='source-in';cg.fillStyle='#fff7ec';cg.fillRect(0,0,w,h);cg.globalCompositeOperation='source-over';for(let j=0;j<8;j++){const a=j*Math.PI/4;ctx.drawImage(c,Math.cos(a)*10,Math.sin(a)*10,900,1200)}}drawStudioPerson(ctx,i,z,px,py,false)}else if(im&&(im.naturalWidth||im.width)){const q=v22Pos[i],y=Math.max(190,q[1]);portrait(ctx,im,i,demo,80,y,740,1200-y,z,px,py,'rect')}};
+ const T=(x,y,w,h,c,opt={})=>magazineTitle(ctx,title,i,x,Math.max(25,Math.min(1170-h,y+off)),w,h,m,c,opt),N=(x,y,w,c,align='left',n=40,ser=true)=>studioMeta(ctx,name,ts,x,y,w,c,align,n,ser),B=(x,y,w,c)=>fixedBrand(ctx,x,y,w,c),F=(x,y,w,c,align='left')=>coverTheme(ctx,x,y,w,c,align),top=(c)=>{B(40,32,146,c);fitText(ctx,'2026 · 年度封面人物',858,51,425,23,c,'right',500,true)},M=(k,x,y,w,h,c,opt={})=>mastV(ctx,'v21'+k,x,y,w,h,c,opt),bottom=(c)=>darkFoot(ctx,c),cream='#fff2d8';
  switch(i){
- case 0:
-  person();bottom('#342242');editorialSide(ctx,'#423051',true,'60');top('#fff1db');
-  M('year',43,120,368,139,'#fff1df');fitText(ctx,'年度封面人物',45,320,360,48,'#fff1df','left',400,true);line(ctx,45,344,232,344,'#f5dca5a0',1.3);
-  F(45,380,335,'#f5dec0');N(46,882,325,'#fff2de','left',42);T(46,969,800,135,'#ffe6b0',{slant:-.09});softStroke(ctx,73,1120,712,1099,'#f4d08e8f');break;
- case 1:
-  person();bottom('#4b2f22');editorialSide(ctx,'#4c2b1c',false,'82');top('#fff0d5');
-  F(855,151,345,'#fff1dc','right');T(855,696,365,201,'#ffe9aa',{mode:'double',align:'right',slant:-.035});N(45,1081,405,'#fff1d7','left',43);break;
- case 2:
-  M('live',43,112,510,91,'#fff4df');M('passion',43,216,813,165,'#fff4df');person();bottom('#8e1024');top('#fff4df');
-  M('live',43,109,510,91,'#fff4df');F(853,400,340,'#fff1df','right');T(46,940,812,117,'#fff8ea',{slant:-.13});N(47,1104,405,'#fff6e7','left',37,false);break;
- case 3:
-  person();grad(ctx,0,0,900,0,[[0,'#f8ecdfdc'],[.29,'#f8ecdf98'],[.52,'#f8ecdf00'],[1,'#f8ecdf00']]);top('#3f3028');
-  for(let [j,ch] of Array.from('我的年度封面').entries())mastV(ctx,'v'+ch,49,136+j*90,77,77,'#3c3028');
-  F(49,719,350,'#594438');N(49,982,395,'#4c3b30','left',42);T(49,1060,800,84,'#4c3b30',{});break;
- case 4:
-  M('beyond',40,112,819,153,'#f5e7fc');M('year2',44,285,350,128,'#e1d3ee');person();bottom('#483654');top('#fff3f4');
-  M('beyond',40,112,819,153,'#f5e7fc');F(46,451,345,'#fff1f6');T(45,976,803,112,'#fff1f5',{slant:-.10});N(855,1080,360,'#fff3ee','right',41);break;
- case 5:
-  person();editorialSide(ctx,'#123b28',false,'85');bottom('#123d2c');top('#f5f6d9');
-  M('grow',355,113,495,148,'#d5efbc');M('boldly',441,267,414,100,'#d5efbc');F(45,102,335,'#f3f4db');T(854,734,360,190,'#e9f0b7',{mode:'double',align:'right',slant:-.10});N(854,1100,370,'#f5f6dd','right',42);break;
- case 6:
-  // Draw the exact original wordmark from uploaded PNG, using only recoloring, never a generated mark.
-  if(!studio)coverPoly(ctx,[[0,0],[900,0],[900,404],[0,448]],'#fbf1e5');
-  person();B(43,31,140,'#a61324');folio(ctx,854,47,415,'#9e1420','right');B(36,100,828,'#b31529');
-  M('year2',40,474,180,84,'#fff4df');fitText(ctx,'理想在场 ·',43,599,220,27,'#fff1df','left',600,true);fitText(ctx,'万象新生',43,635,220,27,'#fff1df','left',600,true);
-  fitText(ctx,'我，',854,580,220,82,'#fff4df','right',700,true);fitText(ctx,'就是',854,680,220,78,'#fff4df','right',700,true);mastV(ctx,'hero',682,710,173,150,'#ffdda9');
-  N(44,900,235,'#fff4df','left',36,false);ctx.save();ctx.translate(38,1015);ctx.rotate(-.12);slab(ctx,0,0,642,112,'#fff0d7');ctx.restore();T(55,1007,610,103,'#95202c',{slant:-.13,angle:-.12});break;
- case 7:
-  person();editorialSide(ctx,'#8c244b',true,'62');bottom('#8b224b');top('#fff4e9');
-  M('my',43,170,255,132,'#ffefe6');M('time',39,314,278,168,'#ffefe6');F(44,524,320,'#fff1ed');line(ctx,46,554,46,674,'#ffe5e2a0',1.6);
-  T(47,936,805,122,'#fff7f0',{mixed:true,slant:-.06});N(47,1101,380,'#fff0f0','left',40);break;
- case 8:
-  M('shine',39,116,823,188,'#ffffff');person();bottom('#31658b');top('#effaff');
-  M('shine',39,116,823,188,'#f5fcff');F(46,343,330,'#fffaff');T(48,907,386,192,'#f7fbff',{mode:'double',slant:-.06});N(48,1130,340,'#f7fbff','left',34);break;
- case 9:
-  M('in',48,112,147,92,'#f0f6fb');M('focus',44,214,808,235,'#e8f0f7',{angle:-.035});person();bottom('#3f607b');top('#f0f6fd');
-  M('in',48,112,147,92,'#f0f6fb');F(855,421,340,'#f3f7fb','right');T(854,772,395,184,'#f0f6fb',{mode:'double',align:'right',slant:-.06});softStroke(ctx,515,986,849,960,'#e7f0f3ae');N(854,1098,370,'#f3f8ff','right',42);break;
- case 10:
-  M('unbound',40,134,817,146,'#fff2e4',{angle:-.11});person();bottom('#951d49');top('#fff2e7');
-  M('unbound',40,134,817,146,'#fff2e4',{angle:-.11});F(45,303,325,'#fff1e6');T(47,791,410,199,'#fff4e7',{mode:'double',slant:-.12,angle:-.08});N(47,1107,380,'#fff3ea','left',41);break;
- case 11:
-  person();grad(ctx,0,0,900,0,[[0,'#efe2d500'],[.54,'#efe2d500'],[.78,'#efe2d5ab'],[1,'#f5eaddf5']]);top('#3b2c24');
-  F(45,103,350,'#59473b');T(853,184,134,620,'#37291d',{mode:'vertical',align:'right'});N(852,1082,350,'#4b3a2d','right',41);break;
- case 12:
-  M('my2',43,124,298,185,'#18513c',{angle:-.15});M('year3',393,214,462,162,'#18513c',{angle:-.12});person();top('#184b37');
-  M('my2',43,125,298,185,'#18513c',{angle:-.15});F(852,430,340,'#214d36','right');T(852,513,378,403,'#174b33',{mode:'double',align:'right',ratio:.88,slant:-.12,angle:-.07});N(43,1097,355,'#173d28','left',42,false);break;
- case 13:
-  M('prism',42,111,816,165,'#f4eff9',{outline:true,line:3});person();bottom('#8190a1');top('#293a4a');
-  M('prism',42,111,816,165,'#f4eff9',{outline:true,line:3});F(46,316,340,'#455466');T(450,974,805,130,'#fffcf9',{align:'center',slant:-.08});N(450,1120,450,'#ffffff','center',38);break;
- case 14:
-  M('fresh',245,124,602,140,'#ffffff');M('start',348,268,498,137,'#ffffff');person();top('#f4f9e2');F(854,440,340,'#304b2c','right');
-  T(854,701,380,184,'#21482d',{mode:'double',align:'right',slant:-.08});softStroke(ctx,494,910,849,889,'#245138b0');N(854,1102,372,'#2d4929','right',41);break;
- case 15:
-  M('new',42,125,540,180,'#d86f50');M('era',43,313,412,174,'#d86f50');person();top('#a93d2e');F(45,552,315,'#8b4936');
-  N(45,785,320,'#813c2e','left',43);T(45,850,330,190,'#ab412c',{mode:'double',slant:-.075,angle:-.07});softStroke(ctx,45,1061,310,1032,'#d05b45b0');break;
+ case 0:P();bottom('#332043');top(cream);M('year',42,115,355,135,cream);fitText(ctx,'年度封面人物',43,310,375,49,cream,'left',400,true);line(ctx,46,338,246,338,'#e5c6a0a0',1.5);N(45,870,310,cream);T(45,972,815,142,'#ffe2a6',{slant:-.10});softStroke(ctx,50,1130,765,1107,'#f6d7a0a0');break;
+ case 1:P();editorialSide(ctx,'#492719',false,'82');bottom('#40271c');top(cream);T(857,680,380,280,'#ffe5a8',{mode:'double',align:'right',slant:-.045});N(44,1080,390,cream);break;
+ case 2:{const red='#920018',gray='#e9e8e7';B(80,29,154,red);text(ctx,'2026',825,58,36,red,'right',700,true);for(let row=0;row<5;row++)v22Heavy(ctx,'2026年度封面人物',78,83+row*110,745,101,row===0?red:'rgba(149,23,40,'+(.56-row*.055)+')',false,700,true);P();
+ const nScale=mini?1:Number($('nameSize').value)/100;slab(ctx,24,568,270,76,'#a6001a');fitText(ctx,name,50,621,225,43*nScale,'#fff8ec','left',700,false);
+ if(ts[0])v22Chip(ctx,ts[0],86,446,151,'#edb5b4','#780818','right');if(ts[1])v22Chip(ctx,ts[1],665,365,168,'#d5d6d9','#780818','left');if(ts[2])v22Chip(ctx,ts[2],691,611,165,'#a8001b','#fff8ee','left');
+ text(ctx,'01',77,718,59,'#700015','left',700,true);line(ctx,148,699,211,699,'#800923',2);text(ctx,'理想在场',77,754,28,'#780a20','left',700);text(ctx,'02',823,835,59,'#700015','right',700,true);line(ctx,669,816,744,816,'#800923',2);text(ctx,'万象新生',823,874,28,'#780a20','right',700);
+ let fg=ctx.createLinearGradient(0,940,0,1200);fg.addColorStop(0,'#a4001800');fg.addColorStop(.35,'#a40018e0');fg.addColorStop(1,'#790011');ctx.fillStyle=fg;ctx.fillRect(0,940,900,260);T(40,966,820,155,'#fffdf8',{slant:-.09,ratio:1.06});v22PathRound(ctx,48,1133,804,48,24);ctx.strokeStyle='#fff4e7';ctx.lineWidth=2;ctx.stroke();fitText(ctx,'2026 年度封面人物',75,1165,300,24,'#fff4e7','left',500);fitText(ctx,ts.join(' · '),823,1165,340,25*(mini?1:Number($('tagSize').value)/100),'#fff4e7','right',500);break;}
+ case 3:P();grad(ctx,0,0,900,0,[[0,'#f5e5d1ed'],[.35,'#f5e5d13a'],[.58,'#f5e5d100'],[1,'#f5e5d100']]);top('#3b2b24');for(let [j,ch] of Array.from('我的年度封面').entries())mastV(ctx,'v'+ch,47,137+j*89,75,75,'#3b2b24');F(47,712,360,'#504030');N(47,1015,395,'#402e24');T(47,1070,805,91,'#3f2a20');break;
+ case 4:{let g=v22MastGradient(ctx,40,115,850,340,['#ffffff','#f2d2ff','#b0e0ff','#fff0d3','#e6bafa']);M('beyond',39,115,820,150,g);M('year2',43,280,362,120,g);P();bottom('#64428b');top('#fff5ff');M('beyond',39,115,820,150,g);N(48,1091,350,'#fff2f8');T(45,955,810,132,'#fff6f9',{slant:-.1});softStroke(ctx,60,1091,785,1067,'#f6e6ff');break;}
+ case 5:{let g=v22MastGradient(ctx,36,100,850,490,['#fff1c5','#fff3d9','#9fdac8']);ctx.save();ctx.font='900 335px Impact, Arial Black, sans-serif';ctx.textBaseline='alphabetic';ctx.translate(38,462);ctx.scale(824/ctx.measureText('GROW').width,1.15);ctx.fillStyle='#fff1ce';ctx.fillText('GR',0,0);ctx.strokeStyle='#d6f4de';ctx.lineWidth=2.6;ctx.strokeText('OW',ctx.measureText('GR').width,0);ctx.restore();P();top('#fff1d7');T(857,630,360,300,'#fff4da',{mode:'double',align:'right',slant:-.08});softStroke(ctx,470,948,850,910,'#c2e9b5b0');N(853,1095,375,'#fff8de','right');break;}
+ case 6:{top(cream);let angles=[-.40,-.25,-.04,.21,.42],chars=Array.from('我就是主角');for(let j=0;j<chars.length;j++){ctx.save();ctx.translate(104+j*165,515-Math.sin(j/4*Math.PI)*240);ctx.rotate(angles[j]);v22Heavy(ctx,chars[j],-74,-125,150,165,cream,false,900);ctx.restore()}star(ctx,755,665,50,cream);P();N(40,1085,300,cream,'left',37,false);ctx.save();ctx.translate(320,1030);ctx.rotate(-.14);slab(ctx,0,0,545,121,'#fff2d8');ctx.restore();T(350,1014,500,104,'#9f0018',{angle:-.14,slant:-.08});break;}
+ case 7:{M('time',38,120,824,390,'#b90048');P();top('#a00037');N(46,708,290,'#9d003a','left',39);star(ctx,806,516,35,'#ba1a55');T(45,954,812,150,'#b40043',{slant:-.15,angle:-.05});softStroke(ctx,52,1111,820,1089,'#b60049');break;}
+ case 8:M('shine',39,113,823,190,'#fffaff');P();bottom('#31658b');top('#163c55');M('shine',39,113,823,190,'#fffaff');T(45,918,400,185,'#fff9f2',{mode:'double',slant:-.08});N(45,1122,330,'#fff9f2','left',35);break;
+ case 9:{ctx.save();ctx.rotate(-.13);caps(ctx,'IN',18,345,300,210,'#37698e','italic');ctx.restore();P();top(cream);T(855,458,310,255,cream,{mode:'double',align:'right',slant:-.05});N(854,770,250,cream,'right',35);coverPoly(ctx,[[0,1025],[900,875],[900,1100],[0,1200]],'#ffefd3');ctx.save();ctx.translate(40,1035);ctx.rotate(-.145);caps(ctx,'FOCUS',0,152,820,192,'#436d8f','italic');ctx.restore();break;}
+ case 10:{ctx.save();ctx.translate(45,130);ctx.rotate(-.12);v22Heavy(ctx,'不被定义',0,0,820,176,'#fff2d7',true,900);ctx.restore();P();top('#fff3e4');T(42,790,390,240,'#fff3e4',{mode:'double',slant:-.13,angle:-.05});softStroke(ctx,45,1040,450,999,'#ffe2bcb0');N(42,1120,310,'#fff3e8');break;}
+ case 11:caps(ctx,'2',18,878,510,1050,'#4e3021');caps(ctx,'026',370,337,495,327,'#4e3021','italic');P();top('#463326');T(45,964,806,122,'#462f22',{slant:-.05});N(855,1120,365,'#4a3225','right',36);break;
+ case 12:M('my2',43,124,298,185,'#18513c',{angle:-.15});M('year3',393,214,462,164,'#18513c',{angle:-.12});P();top('#184b37');M('my2',43,125,298,185,'#18513c',{angle:-.15});F(852,430,340,'#214d36','right');T(852,525,310,403,'#174b33',{mode:'double',align:'right',ratio:.88,slant:-.12,angle:-.07});N(43,1097,355,'#173d28','left',42,false);break;
+ case 13:{let g=v22MastGradient(ctx,30,115,875,430,['#ffffff','#d2cbee','#fff9ed','#aca0d3','#ffffff']);ctx.save();ctx.shadowColor='#7f6ac6';ctx.shadowBlur=9;ctx.shadowOffsetX=5;ctx.shadowOffsetY=6;v22Heavy(ctx,'璀璨',59,125,777,275,'#8672ba',false,900,true);v22Heavy(ctx,'璀璨',49,114,777,275,g,false,900,true);ctx.restore();P();top('#3d2867');N(43,670,315,'#4e346d');star(ctx,90,815,25,'#fff6d9');bottom('#8b74b1');T(40,965,820,145,'#fff6f6',{slant:-.13});softStroke(ctx,54,1120,822,1086,'#fff5fdc0');break;}
+ case 14:{top('#ffffeb');M('year',44,115,235,92,'#fff6de');fitText(ctx,'年度封面人物',44,250,385,35,'#fff6de','left',500,true);ctx.save();ctx.translate(44,347);ctx.rotate(-.12);slab(ctx,0,0,420,180,'#f4f2cd');ctx.restore();T(55,330,390,192,'#246020',{mode:'double',angle:-.12,slant:-.10});P();v22Round(ctx,35,740,270,95,4,'#f6efd0');fitText(ctx,name,50,781,240,38*(mini?1:Number($('nameSize').value)/100),'#285818','left',700);fitText(ctx,ts.join(' · '),50,814,240,20*(mini?1:Number($('tagSize').value)/100),'#285818','left',500);ctx.save();ctx.translate(40,985);ctx.rotate(-.12);caps(ctx,'FRESH',0,130,470,160,'#fff8dd','italic');ctx.restore();break;}
+ case 15:P();top('#fff5df');M('year',41,125,275,105,'#fff3d9');fitText(ctx,'年度封面人物',42,278,290,38,'#fff3d9','left',500,true);N(850,150,255,'#842b1d','right',36);T(846,350,150,420,'#a22914',{mode:'vertical',align:'right'});coverPoly(ctx,[[0,1015],[900,880],[900,1200],[0,1200]],'#d94c25');caps(ctx,'NEXT',35,1164,827,229,'#fff3dd','serif');break;
  }
-
- if(!mini)drawStickers(ctx);ctx.restore()
+ if(!mini)drawStickers(ctx);ctx.restore();
 }
+
 function drawActivePreviews(){if(!templateChosen)return;draw(cv,active);if(!$('creative').hidden){let c=$('lookPreview'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(cv,0,0,c.width,c.height)}}
 function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;drawActivePreviews();clearTimeout(thumbTimer);thumbTimer=setTimeout(refreshPreviews,300);if(previewReady&&!restoring){clearTimeout(undoTimer);undoTimer=setTimeout(checkpoint,220)}})}
 function renderChips(){ $('tagcount').textContent='已选择 '+tags.length+' / 3 · 点击关键词选择或取消，也可以自定义';let el=$('chips');el.textContent='';allTags.forEach(t=>{let b=document.createElement('button');b.textContent=t;b.className='chip'+(tags.includes(t)?' active':'');b.type='button';b.onclick=()=>{if(tags.includes(t))tags=tags.filter(x=>x!==t);else if(tags.length<3)tags.push(t);else{return notify('最多选择3个关键词，请先取消一个。')}renderChips();schedule()};el.append(b)})}
