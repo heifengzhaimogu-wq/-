@@ -288,6 +288,33 @@ const studioFilters=['brightness(1.04) contrast(1.04) saturate(.98)','brightness
 const SEG_BASES=['https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/','https://unpkg.com/@mediapipe/selfie_segmentation@0.1.1675465747/'];
 function timeoutPromise(p,ms,msg){let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(msg)),ms))]).finally(()=>clearTimeout(timer))}
 function loadSegScript(base){if(window.SelfieSegmentation)return Promise.resolve();return timeoutPromise(new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=base+'selfie_segmentation.js';s.crossOrigin='anonymous';s.onload=resolve;s.onerror=()=>reject(Error('模型加载失败'));document.head.append(s)}),9000,'模型加载超时')}
+// Selfie model CPU inference is served with the workbench, independent of WebGL and external CDNs.
+let cpuScriptReady;
+const CPU_SEG_URL=new URL('./seg-cpu-v1.js',location.href).href;
+function loadCpuScript(){if(typeof cpuInfer==='function')return Promise.resolve();if(!cpuScriptReady)cpuScriptReady=timeoutPromise(new Promise((res,rej)=>{const s=document.createElement('script');s.src=CPU_SEG_URL;s.onload=res;s.onerror=()=>rej(Error('本机识别资源加载失败'));document.head.append(s)}),8000,'本机识别资源加载超时').catch(e=>{cpuScriptReady=null;throw e});return cpuScriptReady}
+async function cpuMask(source,w,h){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(source,0,0,256,256);
+ const rgba=g.getImageData(0,0,256,256).data;let alpha;
+ try{if(!window.Worker)throw Error('Worker unavailable');alpha=await new Promise((resolve,reject)=>{let worker,t;const done=(err,value)=>{clearTimeout(t);if(worker)worker.terminate();err?reject(err):resolve(value)};try{worker=new Worker(CPU_SEG_URL);worker.onmessage=e=>e.data.error?done(Error(e.data.error)):done(null,e.data.mask);worker.onerror=e=>{e.preventDefault();done(Error('本机识别线程启动失败'))};t=setTimeout(()=>done(Error('本机识别超时')),25000);worker.postMessage(rgba)}catch(e){done(e)}})}
+ catch(e){console.warn('后台识别不可用，尝试兼容模式',e);await loadCpuScript();await new Promise(r=>setTimeout(r,30));alpha=cpuInfer(rgba)}
+ if(!alpha||alpha.length!==65536)throw Error('人像蒙版返回不完整');
+ const pixels=g.createImageData(256,256);for(let i=0;i<alpha.length;i++){pixels.data[i*4]=pixels.data[i*4+1]=pixels.data[i*4+2]=alpha[i];pixels.data[i*4+3]=255}g.putImageData(pixels,0,0);
+ const mask=document.createElement('canvas');mask.width=w;mask.height=h;mask.getContext('2d',{willReadFrequently:true}).drawImage(c,0,0,w,h);return mask;
+}
+async function cpuPersonMask(input,version){
+ const first=await cpuMask(input,input.width,input.height);
+ if(version!==segVersion)return first;
+ let rect=upperBodyRect(first);if(!rect)return first;
+ try{let [rx,ry,rw,rh]=rect,focus=document.createElement('canvas');focus.width=rw;focus.height=rh;focus.getContext('2d').drawImage(input,rx,ry,rw,rh,0,0,rw,rh);const local=await cpuMask(focus,rw,rh);
+ if(version!==segVersion)return first;
+ // Only apply detail pass if it actually found a foreground; retain first model output otherwise.
+ let {a,k,w,h}=readMask(local),solid=0;for(let i=k;i<a.length;i+=4)if(a[i]>170)solid++;
+ if(solid>w*h*.04&&solid<w*h*.98){const copy=document.createElement('canvas');copy.width=first.width;copy.height=first.height;copy.getContext('2d').drawImage(first,0,0);return mergeHeadMask(copy,local,rect)}
+ }catch(e){console.warn('局部优化跳过，保留完整人像',e)}
+ return first;
+}
+function canUseWebGL(){try{const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
+
 function updateMatteTools(){let enabled=segState==='ready'&&!!cutout;for(let id of ['matteOpenCreative','matteOpenBottom'])$(id).disabled=!enabled;
  $('matteCreativeHint').textContent=enabled?'可以擦除杂边、恢复发丝和衣角。精修后自动同步当前封面。':segState==='processing'?'正在识别人像，完成后此按钮自动可用。':'暂未获得可精修的人像，仍可用原照片制作。';
  $('creativeStudioToggle').textContent=studioEnabled?'使用原照片背景':'使用智能影棚背景';
@@ -304,7 +331,9 @@ function preparePerson(im){
   // Use an inference-sized input to avoid large texture allocation on older phones.
   let infer=document.createElement('canvas'),q=Math.min(1,720/Math.max(input.width,input.height));infer.width=Math.round(input.width*q);infer.height=Math.round(input.height*q);infer.getContext('2d').drawImage(input,0,0,infer.width,infer.height);
   let result=null,lastErr;
-  for(const base of SEG_BASES){if(version!==segVersion)return;let runner;try{
+  try{result=await cpuPersonMask(input,version);if(version===segVersion){cutout=makeCutout(input,result);filteredCache=null;setSegStatus('ready',studioEnabled?'✓ 精细人像抠图完成 · 16款专属影棚已匹配':'✓ 智能抠图完成 · 当前保留原照片背景')}return}
+  catch(e){lastErr=e;result=null;console.warn('本机 CPU 抠图异常，尝试备用引擎',e)}
+  for(const base of (canUseWebGL()?SEG_BASES:[])){if(version!==segVersion)return;let runner;try{
    await loadSegScript(base);runner=new window.SelfieSegmentation({locateFile:file=>base+file});runner.setOptions({modelSelection:0});
    let receive=new Promise((resolve,reject)=>{runner.onResults(r=>{try{const mask=document.createElement('canvas');mask.width=input.width;mask.height=input.height;mask.getContext('2d',{willReadFrequently:true}).drawImage(r.segmentationMask,0,0,mask.width,mask.height);resolve(mask)}catch(e){reject(e)}});Promise.resolve(runner.send({image:infer})).catch(reject)});
    result=await timeoutPromise(receive,20000,'人像识别超时');
@@ -320,7 +349,7 @@ function preparePerson(im){
   if(version!==segVersion)return;
   try{if(!result)throw lastErr||Error('未返回人像蒙版');cutout=makeCutout(input,result);filteredCache=null;
    setSegStatus('ready',studioEnabled?'✓ 精细人像抠图完成 · 16款专属影棚已匹配':'✓ 智能抠图完成 · 当前保留原照片背景')
-  }catch(e){console.warn('本地抠图未完成',e);cutout=null;setSegStatus('failed','暂时无法准确抠图，已保留原照片，仍可正常制作；建议更换清晰、有明显主体的单人照。')}
+  }catch(e){console.warn('本地抠图未完成',e);cutout=null;setSegStatus('failed','本机暂未识别出可靠人像边界，已保留原照片；可以更换清晰的单人照重新尝试。')}
  });
 }
 function readMask(c){let w=c.width,h=c.height,a=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,amin=255,amax=0,rmin=255,rmax=0;for(let i=0;i<a.length;i+=Math.max(4,Math.floor(a.length/8500/4)*4)){amin=Math.min(amin,a[i+3]);amax=Math.max(amax,a[i+3]);rmin=Math.min(rmin,a[i]);rmax=Math.max(rmax,a[i])}return {w,h,a,k:amax-amin>35||rmax-rmin<35?3:0}}
