@@ -648,7 +648,7 @@ function drawApproved(target,index,mini=false,overridePlate=null){
  }else if(im&&(im.naturalWidth||im.width)){ // Preserve original background within the portrait field; never redraw the masthead.
  const q=approvedPos[i],sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height,y=Math.max(220,q[1]),w=650,h=1200-y,x=Math.max(0,Math.min(900-w,q[0]*900-w/2));ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();let scale=Math.max(w/sw,h/sh)*z;ctx.drawImage(filteredPhoto(im),x+(w-sw*scale)/2+px*4,y+(h-sh*scale)/2+py*3.6,sw*scale,sh*scale);ctx.restore()
  }
- if(plate.fg)ctx.drawImage(plate.fg,0,0,900,1200);
+ if(i===6){ctx.save();ctx.fillStyle='#fff0d0';ctx.beginPath();ctx.moveTo(356,1048);ctx.lineTo(848,968);ctx.lineTo(875,988);ctx.lineTo(874,1068);ctx.lineTo(362,1152);ctx.lineTo(356,1138);ctx.closePath();ctx.fill();ctx.restore()}else if(plate.fg)ctx.drawImage(plate.fg,0,0,900,1200);
  const T=(x,y,w,h,c,opt={})=>magazineTitle(ctx,title,i,x,Math.max(25,Math.min(1170-h,y+off)),w,h,m,c,opt);
  const N=(x,y,w,c,align='left',n=40,ser=true)=>studioMeta(ctx,name,ts,x,y,w,c,align,n,ser);
  const three=(x,y,w,h,c)=>{if(!mini&&layoutChoice!=='auto'){T(x,y,w,h,c,{align:'right',mode:'double'});return}const chars=Array.from(title),per=Math.ceil(chars.length/3),rows=[];for(let k=0;k<chars.length;k+=per)rows.push(chars.slice(k,k+per).join(''));const key=artKey(i),n=Math.min(h/rows.length*.88,w/Math.max(...rows.map(r=>rowWidth(key,r)))*.92)*m;for(let r=0;r<rows.length;r++){ctx.save();ctx.translate(x,y+off+r*h/rows.length);ctx.transform(1,0,-.08,1,0,0);artRow(ctx,rows[r],key,n,'right',c,i,r);ctx.restore()}};
@@ -657,7 +657,7 @@ function drawApproved(target,index,mini=false,overridePlate=null){
  case 0:N(44,826,310,cream,'left',42);T(64,976,770,140,'#ffe3a5',{slant:-.08});softStroke(ctx,55,1120,745,1094,'#f6d7a0a0');break;
  case 1:T(862,667,400,310,'#ffe5a8',{mode:'double',align:'right',slant:-.04});N(45,1080,380,cream);break;
  case 2:{const red='#99001b',ns=mini?1:Number($('nameSize').value)/100;slab(ctx,25,615,234,74,red);fitText(ctx,name,45,667,200,42*ns,'#fff8ec','left',700,false);if(ts[0])v22Chip(ctx,ts[0],57,478,178,'#ebb1b1','#780818','right');if(ts[1])v22Chip(ctx,ts[1],682,380,177,'#e3e3e6','#780818','left');if(ts[2])v22Chip(ctx,ts[2],690,655,187,'#a8001b','#fff8ee','left');T(45,970,810,145,'#fffdf8',{slant:-.06});break;}
- case 3:N(45,990,310,'#402e24');T(44,1060,575,105,'#3f2a20');break;
+ case 3:N(45,990,310,'#402e24');ctx.save();ctx.shadowColor='#fff6e5';ctx.shadowBlur=3;T(44,1060,575,105,'#3f2a20');ctx.restore();break;
  case 4:T(43,840,780,125,'#fff6f9',{slant:-.1});softStroke(ctx,60,983,718,956,'#f6e6ff');N(43,1115,350,'#fff2f8','left',35);break;
  case 5:three(865,486,280,384,'#fff3d4');N(858,1065,310,'#fff8de','right',38);break;
  case 6:{N(40,1038,255,cream,'left',35,false);ctx.save();ctx.translate(608,1066+off);ctx.rotate(-.16);let k=artKey(i),n=Math.min(76,460/Math.max(1,rowWidth(k,title)))*m;ctx.translate(0,-n*.5);artRow(ctx,title,k,n,'center','#a00019',i);ctx.restore();break;}
@@ -665,7 +665,7 @@ function drawApproved(target,index,mini=false,overridePlate=null){
  case 8:T(43,908,410,195,'#fff9f2',{mode:'double',slant:-.065});N(45,1135,340,'#fff9f2','left',32);break;
  case 9:three(862,272,275,370,cream);N(856,747,265,cream,'right',33);break;
  case 10:T(47,785,430,220,'#fff3e4',{mode:'double',slant:-.12,angle:-.04});softStroke(ctx,45,1015,415,979,'#ffe2bcb0');N(43,1125,315,'#fff3e8');break;
- case 11:T(44,905,585,120,'#462f22',{slant:-.045});N(45,1095,365,'#4a3225','left',36);break;
+ case 11:ctx.save();ctx.shadowColor='#fff6e5';ctx.shadowBlur=3;T(44,905,585,120,'#462f22',{slant:-.045});ctx.restore();N(45,1095,365,'#4a3225','left',36);break;
  case 12:three(864,463,305,470,'#174b33');N(39,1102,350,'#173d28','left',40,false);break;
  case 13:N(40,702,300,'#6a448a','left',38);T(43,985,810,156,'#fff7f4',{slant:-.10,angle:-.035});softStroke(ctx,50,1140,820,1103,'#ffffffb0');break;
  case 14:{ctx.save();ctx.translate(40,305);ctx.rotate(-.16);ctx.beginPath();ctx.moveTo(-11,34);ctx.quadraticCurveTo(73,8,145,17);ctx.lineTo(435,-1);ctx.lineTo(442,191);ctx.lineTo(312,214);ctx.quadraticCurveTo(172,253,-12,231);ctx.closePath();ctx.fillStyle='#f4eecf';ctx.fill();ctx.restore();T(45,299,421,229,'#246020',{mode:'double',angle:-.12,slant:-.10});v22Round(ctx,35,721,327,135,4,'#f6efd0');N(49,780,295,'#2e5723','left',38,false);break;}
