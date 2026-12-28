@@ -46,7 +46,17 @@
 </section></main>
 <div class="mobile-action"><div id="mobileDisplayChoice" class="mobile-display-choice finish-note" hidden><input type="checkbox" id="mobileConsent" checked hidden><span id="mobilePrivacyText">成品自动同步现场大屏</span><button type="button" id="mobilePrivacyToggle" class="privacy-link">仅自己保存</button></div><button class="secondary" id="mobileUpload" hidden>上传照片</button><button class="secondary" id="previewJump" hidden>看封面</button><button class="primary" id="mobileNext">开始制作我的封面</button><button class="secondary diy-mobile" id="mobileDiy" hidden>✦ 个性化设计</button><button class="primary" id="mobileSave" data-download hidden>生成封面</button></div>
 <footer class="footer"><span>广州丽兹行 · 2026年度特刊</span><a class="gallery-link" href="gallery.html">组委会入口</a></footer><div class="save-modal" id="saveModal" hidden role="dialog" aria-label="保存年度封面"><div class="save-panel"><h2>你的高清封面已生成</h2><p class="hint">微信内可长按下方图片尝试保存到相册，也可以点击下载按钮。若无法保存，请在手机浏览器中打开。</p><img id="saveImage" alt="你的年度封面高清图"><a class="primary" id="saveFile" download="我的2026年度封面.png">下载高清PNG</a><button class="primary" id="savePhone" type="button">保存到手机 / 系统分享</button><div class="finish-result"><input id="modalConsent" type="checkbox" checked hidden><p class="hint" id="modalStatus" role="status">正在准备成品…</p><button class="secondary" id="modalSubmit" type="button" disabled hidden>网络恢复后重试同步</button></div><button class="secondary" id="closeSave" type="button">返回继续编辑</button></div></div>
-<style>#matteEditor[hidden]{display:none!important}#matteEditor{position:fixed;inset:0;z-index:1000;background:#231a30b3;display:flex;align-items:center;justify-content:center;padding:12px}#matteEditor .matte-panel{background:#fff;color:#2d2337;max-width:580px;width:100%;max-height:95dvh;overflow:auto;border-radius:20px;padding:16px;box-shadow:0 16px 70px #0004}#matteEditor h2{margin:0;font-size:21px}#matteEditor p{font-size:13px;margin:6px 0 10px;color:#635a6b}#matteEditor .matte-tools{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}#matteEditor button{padding:9px 12px;border:1px solid #d8cde5;border-radius:9px;background:#fff;color:#38264c;font-size:13px}#matteEditor button.active{background:#58347e;color:#fff;border-color:#58347e}#matteEditor .matte-view{max-height:48dvh;overflow:auto;background:repeating-conic-gradient(#d9d6df 0% 25%,#f8f7fb 0% 50%) 0 0/18px 18px;border-radius:10px}#mattePreview{display:block;max-width:none;touch-action:none;height:auto}#matteDone{width:100%;background:#58347e!important;color:#fff!important;margin-top:10px;font-weight:bold}</style><div id="matteEditor" hidden role="dialog" aria-modal="true" aria-label="人像精修"><div class="matte-panel"><h2>精修人像边缘</h2><p>在棋盘格上查看发丝、衣角的透明边缘。轻刷擦除杂边或恢复原照片被误删的部分。</p><div class="matte-tools"><button id="matteErase" class="active" type="button">擦除杂边</button><button id="matteRestore" type="button">恢复人物</button><button id="matteZoom" type="button">放大 2×</button><button id="matteUndo" type="button" disabled>撤销</button><button id="matteReset" type="button">重置</button></div><label style="display:flex;align-items:center;gap:10px;font-size:13px">画笔大小<input id="matteBrush" type="range" min="5" max="90" value="22" style="flex:1"></label><div class="matte-view"><canvas id="mattePreview"></canvas></div><button id="matteDone" type="button">完成精修 · 同步16款封面</button></div></div><script src="approved-hero-v26.js?v=26"></script><script>document.getElementById('exampleGrid').src=window.APPROVED_HERO_26;</script><script src="approved-plates-v27.js?v=27"></script><script>
+<style>
+#matteEditor[hidden]{display:none!important}#matteEditor{position:fixed;inset:0;z-index:1000;background:#231a30b3;display:flex;align-items:center;justify-content:center;padding:8px;overscroll-behavior:contain}
+#matteEditor .matte-panel{background:#fff;color:#2d2337;max-width:580px;width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;border-radius:18px;padding:14px;box-shadow:0 16px 70px #0004;box-sizing:border-box}
+#matteEditor h2{margin:0;font-size:20px}#matteEditor p{font-size:12px;margin:5px 0 8px;color:#635a6b}
+#matteEditor .matte-tools{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}#matteEditor button{padding:9px 10px;border:1px solid #d8cde5;border-radius:9px;background:#fff;color:#38264c;font-size:13px;white-space:nowrap;min-height:38px}#matteEditor button.active{background:#58347e;color:#fff;border-color:#58347e}
+#matteEditor .matte-view{position:relative;height:43vh;height:43dvh;min-height:160px;overflow:auto;overscroll-behavior:contain;touch-action:none;background:repeating-conic-gradient(#d9d6df 0% 25%,#f8f7fb 0% 50%) 0 0/18px 18px;border-radius:10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#mattePreview{display:block;max-width:none;touch-action:none;height:auto;user-select:none;-webkit-user-select:none}
+#matteEditor .matte-zoom{display:flex;align-items:center;gap:7px;margin:6px 0}#matteEditor .matte-zoom input{flex:1;min-width:50px}#matteEditor .matte-zoom output{min-width:40px;text-align:center;font-size:12px}
+#matteDone{width:100%;background:#58347e!important;color:#fff!important;margin-top:8px;font-weight:bold}#matteEditor .matte-hint{color:#766584;font-size:11px;min-height:15px;margin:5px 0}
+@media(max-height:650px){#matteEditor .matte-view{height:36vh;height:36dvh}#matteEditor .matte-panel{padding:10px}}
+</style><div id="matteEditor" hidden role="dialog" aria-modal="true" aria-label="人像精修"><div class="matte-panel"><h2>精修人像抠图</h2><p>保留人物、发丝、服装和随身配饰；擦除气球等道具。单指移动底图，或双指缩放；选画笔后再修边。</p><div class="matte-tools"><button id="mattePan" class="active" type="button">✥ 移动底图</button><button id="matteErase" type="button">擦除杂边 / 道具</button><button id="matteRestore" type="button">恢复人物</button></div><div class="matte-tools"><button id="matteGhost" type="button" aria-pressed="false">原图对照</button><button id="matteUndo" type="button" disabled>撤销</button><button id="matteReset" type="button">重置</button></div><label style="display:flex;align-items:center;gap:8px;font-size:13px">画笔大小<input id="matteBrush" type="range" min="4" max="140" value="24" style="flex:1"><output id="matteBrushValue">24</output></label><div class="matte-zoom"><button id="matteZoomOut" type="button" aria-label="缩小底图">−</button><input id="matteZoomLevel" type="range" min="1" max="4" step=".1" value="1" aria-label="底图缩放"><output id="matteZoomValue">1×</output><button id="matteZoom" type="button" aria-label="放大底图">＋</button></div><div class="matte-view" id="matteView"><canvas id="mattePreview" aria-label="可拖动的人像精修底图"></canvas></div><p id="matteHint" class="matte-hint" aria-live="polite">当前：移动底图 · 单指上下左右拖动</p><button id="matteDone" type="button">完成精修 · 同步16款封面</button></div></div><script src="approved-hero-v26.js?v=26"></script><script>document.getElementById('exampleGrid').src=window.APPROVED_HERO_26;</script><script src="approved-plates-v27.js?v=27"></script><script>
 const $=id=>document.getElementById(id), cv=$('cover'), palette=[{"name":"星光高定","base":"#2c183d","hi":"#632c81","ink":"#f7e4b9","accent":"#f7e4b9","layout":"editorial","font":"serif"},{"name":"时光鎏金","base":"#43271f","hi":"#dbab72","ink":"#fff0d3","accent":"#fff0d3","layout":"editorial","font":"serif"},{"name":"热爱人生","base":"#850d1c","hi":"#d81d32","ink":"#fff5ec","accent":"#fff5ec","layout":"editorial","font":"serif"},{"name":"我的年度封面","base":"#d3bba5","hi":"#f7ebdc","ink":"#45352e","accent":"#45352e","layout":"editorial","font":"serif"},{"name":"无限可能","base":"#453457","hi":"#b893cb","ink":"#fff0f5","accent":"#fff0f5","layout":"editorial","font":"serif"},{"name":"向上生长","base":"#0d3528","hi":"#497757","ink":"#d6f1b6","accent":"#d6f1b6","layout":"editorial","font":"serif"},{"name":"我就是主角","base":"#ab1527","hi":"#f5e9d6","ink":"#a51425","accent":"#a51425","layout":"editorial","font":"serif"},{"name":"我的时光","base":"#8b173c","hi":"#e1568c","ink":"#fff0ea","accent":"#fff0ea","layout":"editorial","font":"serif"},{"name":"自在闪耀","base":"#3985bd","hi":"#82cfff","ink":"#fff9f5","accent":"#fff9f5","layout":"editorial","font":"serif"},{"name":"聚焦此刻","base":"#3c607b","hi":"#7da5c1","ink":"#e9f3fa","accent":"#e9f3fa","layout":"editorial","font":"serif"},{"name":"自由无界","base":"#90183e","hi":"#d95991","ink":"#fff0e3","accent":"#fff0e3","layout":"editorial","font":"serif"},{"name":"生活艺术","base":"#ccb9a2","hi":"#eee1cd","ink":"#34291e","accent":"#34291e","layout":"editorial","font":"serif"},{"name":"我的这一年","base":"#e5a011","hi":"#ffd22e","ink":"#184a35","accent":"#184a35","layout":"editorial","font":"serif"},{"name":"棱镜光彩","base":"#9dacc2","hi":"#dbd9e9","ink":"#ffffff","accent":"#ffffff","layout":"editorial","font":"serif"},{"name":"新鲜启程","base":"#749449","hi":"#b8cc8a","ink":"#243f22","accent":"#243f22","layout":"editorial","font":"serif"},{"name":"万象新生","base":"#ed926d","hi":"#ffe4d3","ink":"#a73424","accent":"#a73424","layout":"editorial","font":"serif"}];
 const defaults=['热爱','突破','成长','勇敢','坚守','专业','蜕变','相信','担当','向善','自由','新生','成就','从容','探索','并肩','坚定','自律','温暖','进化','奔赴','闪耀','创造','沉淀','感恩','精进','收获','独立','生长','韧性','看见','选择','行动','信任','理想','美好','坚持','自信','专注','责任'];
 let active=0,templateChosen=false,templatesShown=false,photo=null,tags=[],allTags=[...defaults],drag=null,raf=0,renderRect={x:0,y:0,w:0,h:0};
@@ -318,7 +328,7 @@ async function cpuPersonMask(input,version){
 function canUseWebGL(){try{const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
 
 function updateMatteTools(){let enabled=segState==='ready'&&!!cutout;for(let id of ['matteOpenCreative','matteOpenBottom'])$(id).disabled=!enabled;
- $('matteCreativeHint').textContent=enabled?'可以擦除杂边、恢复发丝和衣角。精修后自动同步当前封面。':segState==='processing'?'正在识别人像，完成后此按钮自动可用。':'暂未获得可精修的人像，仍可用原照片制作。';
+ $('matteCreativeHint').textContent=enabled?'可移动、放大底图，擦除气球等道具，恢复发丝和衣角。':segState==='processing'?'正在识别人像，完成后此按钮自动可用。':'暂未获得可精修的人像，仍可用原照片制作。';
  $('creativeStudioToggle').textContent=studioEnabled?'使用原照片背景':'使用智能影棚背景';
 }
 function setSegStatus(state,msg){
@@ -326,14 +336,14 @@ function setSegStatus(state,msg){
  if(templatesShown)refreshTemplateCards();drawActivePreviews()
 }
 function preparePerson(im){
- const version=++segVersion;cutout=null;studioEnabled=true;filteredCache=null;setSegStatus('processing','正在自动识别人像与发丝边缘，可以先填写标题和关键词…');
+ const version=++segVersion;cutout=null;studioEnabled=true;filteredCache=null;setSegStatus('processing','正在精细识别人物、发丝与服装，自动清理背景杂物…');
  segQueue=segQueue.catch(()=>{}).then(async()=>{
   if(version!==segVersion)return;
   const input=document.createElement('canvas'),f=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight));input.width=Math.max(1,Math.round(im.naturalWidth*f));input.height=Math.max(1,Math.round(im.naturalHeight*f));input.getContext('2d').drawImage(im,0,0,input.width,input.height);
   // Use an inference-sized input to avoid large texture allocation on older phones.
   let infer=document.createElement('canvas'),q=Math.min(1,720/Math.max(input.width,input.height));infer.width=Math.round(input.width*q);infer.height=Math.round(input.height*q);infer.getContext('2d').drawImage(input,0,0,infer.width,infer.height);
   let result=null,lastErr;
-  try{result=await cpuPersonMask(input,version);if(version===segVersion){cutout=makeCutout(input,result);filteredCache=null;setSegStatus('ready',studioEnabled?'✓ 精细人像抠图完成 · 16款专属影棚已匹配':'✓ 智能抠图完成 · 当前保留原照片背景')}return}
+  try{result=await cpuPersonMask(input,version);if(version===segVersion){cutout=makeCutout(input,result);filteredCache=null;setSegStatus('ready',studioEnabled?'✓ 人像精修完成 · 可手动擦除手持道具':'✓ 智能抠图完成 · 当前保留原照片背景')}return}
   catch(e){lastErr=e;result=null;console.warn('本机 CPU 抠图异常，尝试备用引擎',e)}
   for(const base of (canUseWebGL()?SEG_BASES:[])){if(version!==segVersion)return;let runner;try{
    await loadSegScript(base);runner=new window.SelfieSegmentation({locateFile:file=>base+file});runner.setOptions({modelSelection:0});
@@ -350,13 +360,49 @@ function preparePerson(im){
   }
   if(version!==segVersion)return;
   try{if(!result)throw lastErr||Error('未返回人像蒙版');cutout=makeCutout(input,result);filteredCache=null;
-   setSegStatus('ready',studioEnabled?'✓ 精细人像抠图完成 · 16款专属影棚已匹配':'✓ 智能抠图完成 · 当前保留原照片背景')
+   setSegStatus('ready',studioEnabled?'✓ 人像精修完成 · 可手动擦除手持道具':'✓ 智能抠图完成 · 当前保留原照片背景')
   }catch(e){console.warn('本地抠图未完成',e);cutout=null;setSegStatus('failed','本机暂未识别出可靠人像边界，已保留原照片；可以更换清晰的单人照重新尝试。')}
  });
 }
 function readMask(c){let w=c.width,h=c.height,a=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,amin=255,amax=0,rmin=255,rmax=0;for(let i=0;i<a.length;i+=Math.max(4,Math.floor(a.length/8500/4)*4)){amin=Math.min(amin,a[i+3]);amax=Math.max(amax,a[i+3]);rmin=Math.min(rmin,a[i]);rmax=Math.max(rmax,a[i])}return {w,h,a,k:amax-amin>35||rmax-rmin<35?3:0}}
 function upperBodyRect(mask){let {a,w,h,k}=readMask(mask),x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y+=3)for(let x=0;x<w;x+=3)if(a[(y*w+x)*4+k]>170){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}let bw=x1-x0,bh=y1-y0;if(bw<90||bh<250||bh/bw<1.25)return null;let px=Math.round(bw*.16),rx=Math.max(0,x0-px),ry=Math.max(0,y0-Math.round(bh*.10)),rw=Math.min(w-rx,bw+px*2),rh=Math.min(h-ry,Math.round(bh*.68));return [rx,ry,rw,rh]}
-function mergeHeadMask(full,local,rect){let f=readMask(full),l=readMask(local),[rx,ry,rw,rh]=rect,ctx=full.getContext('2d',{willReadFrequently:true}),p=ctx.createImageData(f.w,f.h),d=p.data;for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){let j=(y*f.w+x)*4,base=f.a[j+f.k],v=base;if(x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh){let u=(y-ry)/rh,weight=Math.max(0,Math.min(1,(.83-u)/.29));let k=((y-ry)*rw+x-rx)*4,ref=l.a[k+l.k];v=Math.round(base+(Math.min(base,ref)-base)*weight)}d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}ctx.putImageData(p,0,0);return full}
+function mergeHeadMask(full,local,rect){let f=readMask(full),l=readMask(local),[rx,ry,rw,rh]=rect,ctx=full.getContext('2d',{willReadFrequently:true}),p=ctx.createImageData(f.w,f.h),d=p.data;for(let y=0;y<f.h;y++)for(let x=0;x<f.w;x++){let j=(y*f.w+x)*4,base=f.a[j+f.k],v=base;if(x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh){let u=(y-ry)/rh,weight=Math.max(0,Math.min(1,(.83-u)/.29));let k=((y-ry)*rw+x-rx)*4,ref=l.a[k+l.k];v=Math.round(base+(Math.min(base,ref)-base)*weight*(base>=225?.28:base>=160?.65:.92))}d[j]=d[j+1]=d[j+2]=v;d[j+3]=255}ctx.putImageData(p,0,0);return full}
+// Person-only cleanup: remove detached foreground fragments and lobes joined by a thin tether.
+// Operates on a small mask; the retained silhouette keeps its original full-resolution alpha.
+function cleanPortraitAlpha(al,w,h){
+ const scale=Math.min(1,420/Math.max(w,h)),sw=Math.max(1,Math.round(w*scale)),sh=Math.max(1,Math.round(h*scale)),n=sw*sh;
+ if(sw<30||sh<30)return al;
+ const coarse=new Uint8Array(n),core=new Uint8Array(n),label=new Int32Array(n),queue=new Int32Array(n),dist=new Uint16Array(n);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
+  let a=0,c=0;for(let yy=Math.floor(y*h/sh);yy<Math.ceil((y+1)*h/sh);yy++)for(let xx=Math.floor(x*w/sw);xx<Math.ceil((x+1)*w/sw);xx++){a+=al[yy*w+xx];c++}
+  coarse[y*sw+x]=Math.round(a/Math.max(1,c));
+ }
+ // Erode high-confidence mask two small-grid pixels. A balloon string will not join the cores.
+ let radius=Math.max(1,Math.round(Math.max(sw,sh)*.0048));
+ for(let y=radius;y<sh-radius;y++)for(let x=radius;x<sw-radius;x++){let i=y*sw+x;if(coarse[i]>=126&&coarse[i-radius]>=126&&coarse[i+radius]>=126&&coarse[i-radius*sw]>=126&&coarse[i+radius*sw]>=126)core[i]=1}
+ const parts=[null];let count=0;
+ function neighbors(i,fn){let x=i%sw,y=(i/sw)|0;if(x>0)fn(i-1);if(x+1<sw)fn(i+1);if(y>0)fn(i-sw);if(y+1<sh)fn(i+sw)}
+ for(let i=0;i<n;i++)if(core[i]&&!label[i]){
+  let k=++count,head=0,tail=0,part={area:0,x0:sw,x1:0,y0:sh,y1:0,sx:0,sy:0};label[i]=k;queue[tail++]=i;
+  while(head<tail){let a=queue[head++],x=a%sw,y=(a/sw)|0;part.area++;part.sx+=x;part.sy+=y;part.x0=Math.min(part.x0,x);part.x1=Math.max(part.x1,x);part.y0=Math.min(part.y0,y);part.y1=Math.max(part.y1,y);neighbors(a,b=>{if(core[b]&&!label[b]){label[b]=k;queue[tail++]=b}})}
+  parts.push(part);
+ }
+ if(!count)return al;
+ let main=1,best=-1;for(let i=1;i<=count;i++){let p=parts[i],height=(p.y1-p.y0+1)/sh,center=Math.abs(p.sx/p.area/sw-.5),score=p.area*(.75+1.1*height)*(1-.18*center);if(score>best){best=score;main=i}}
+ let m=parts[main];if(m.area<n*.015)return al;
+ const keep=new Uint8Array(count+1);keep[main]=1;
+ // Preserve nearby small details, or regions naturally within the body's width (e.g. cuffs, heels, hair).
+ for(let k=1;k<=count;k++)if(k!==main){let p=parts[k],x=p.sx/p.area,y=p.sy/p.area,bw=m.x1-m.x0+1,bh=m.y1-m.y0+1,margin=Math.max(4,bw*.09),inside=x>=m.x0-margin&&x<=m.x1+margin&&y>=m.y0-bh*.06&&y<=m.y1+bh*.1,dx=Math.max(0,m.x0-p.x1,p.x0-m.x1),dy=Math.max(0,m.y0-p.y1,p.y0-m.y1);if(inside&&p.area>=3 || Math.hypot(dx,dy)<=Math.max(2,bw*.025)&&p.area<m.area*.014)keep[k]=1}
+ // Assign uncertain boundary pixels to their nearest coherent core, so fine hair is preserved.
+ let head=0,tail=0;for(let i=0;i<n;i++)if(label[i])queue[tail++]=i;
+ while(head<tail){let a=queue[head++];neighbors(a,b=>{if(!label[b]&&coarse[b]>=13){label[b]=label[a];dist[b]=dist[a]+1;queue[tail++]=b}})}
+ let total=0,removed=0;for(let i=0;i<n;i++)if(coarse[i]>150){total++;if(!keep[label[i]])removed++}
+ // If the image is too ambiguous, do not risk removing large parts of someone's body.
+ if(!total||removed/total>.36)return al;
+ const good=new Uint8Array(n);for(let i=0;i<n;i++){let x=i%sw,y=(i/sw)|0,far=x<m.x0-3||x>m.x1+3||y<m.y0-3||y>m.y1+6,thin=far&&dist[i]>Math.max(5,(m.x1-m.x0)*.075);good[i]=keep[label[i]]&&!thin?255:0}
+ let cleaned=al.slice();for(let y=0;y<h;y++){let gy=Math.min(sh-1,Math.floor(y*sh/h));for(let x=0;x<w;x++){let i=y*w+x;if(!al[i])continue;let gx=Math.min(sw-1,Math.floor(x*sw/w)),j=gy*sw+gx;if(good[j])continue;let near=false;for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++){let xx=gx+dx,yy=gy+dy;if(xx>=0&&xx<sw&&yy>=0&&yy<sh&&good[yy*sw+xx]){near=true;break}}if(!near)cleaned[i]=0;else if(!label[j]&&al[i]<120)cleaned[i]=Math.round(al[i]*.75)}}
+ return cleaned;
+}
 function makeCutout(input,mask){
  const {w,h,a,k}=readMask(mask),n=w*h,cn=document.createElement('canvas');cn.width=w;cn.height=h;const cc=cn.getContext('2d',{willReadFrequently:true});cc.drawImage(input,0,0);const pixels=cc.getImageData(0,0,w,h),d=pixels.data,raw=new Uint8Array(n),al=new Uint8Array(n);
  for(let i=0;i<n;i++)raw[i]=a[4*i+k];
@@ -390,7 +436,7 @@ function makeCutout(input,mask){
  // Suppress disconnected single-pixel noise and lightly regularize only the uncertain boundary.
  const edge=al.slice();
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,p=edge[i];if(p===255||p===0)continue;let sum=0,count=0,peak=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(dx===0&&dy===0)continue;let q=edge[i+dy*w+dx];sum+=q;if(q>36)count++;peak=Math.max(peak,q)}if(count<=1&&p<200)al[i]=0;else if(p<145)al[i]=Math.round(p*.65+sum/8*.35);if(al[i]<12)al[i]=0}
- let minX=w,minY=h,maxX=-1,maxY=-1,solid=0;for(let i=0;i<n;i++){d[4*i+3]=Math.round(d[4*i+3]*al[i]/255);if(al[i]>90){let x=i%w,y=(i/w)|0;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);solid++}}
+ const clean=cleanPortraitAlpha(al,w,h);let minX=w,minY=h,maxX=-1,maxY=-1,solid=0;for(let i=0;i<n;i++){al[i]=clean[i];d[4*i+3]=Math.round(d[4*i+3]*al[i]/255);if(al[i]>90){let x=i%w,y=(i/w)|0;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);solid++}}
  if(solid/n<.025||solid/n>.985||maxX<=minX||maxY<=minY)throw Error('未检测到清晰可靠的人物边界');cc.putImageData(pixels,0,0);let pad=Math.ceil(Math.max(w,h)*.018);minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);return {canvas:cn,original:input,bounds:[minX,minY,maxX-minX+1,maxY-minY+1]}
 }
 // Independent, pre-cropped studio images. No canvas source rectangle crosses an atlas boundary.
@@ -740,27 +786,89 @@ else $('artChoices').addEventListener('pointerdown',loadExtraFonts,{once:true});
 document.querySelector('#creative a[href="#templates"]')?.addEventListener('click',()=>refreshTemplateCards());
 $('studioToggle').onclick=$('templateStudioToggle').onclick=$('creativeStudioToggle').onclick=()=>{studioEnabled=!studioEnabled;$('studioToggle').textContent=$('templateStudioToggle').textContent=studioEnabled?'使用原照片背景':'使用智能影棚背景';$('segStatus').textContent=studioEnabled?(cutout?'✓ 已启用智能影棚':segState==='processing'?'正在识别人物…':'暂未识别到可靠的人物边缘，仍用原图'):'✓ 已选择原照片背景';updateMatteTools();schedule()};$('savePhone').onclick=async()=>{if(!lastBlob)return;let f=new File([lastBlob],$('saveFile').download,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'我的2026年度封面'});return}if(/MicroMessenger/i.test(navigator.userAgent)){notify('请长按封面图片，选择保存图片；若无此项，请在手机浏览器打开。');return}$('saveFile').click()}catch(e){if(e.name!=='AbortError')$('saveFile').click()}};
 
-let matteMode='erase',matteUndo=[],matteInitial=null,mattePerson=null,mattePainting=false,matteLast=null,matteZoom=1;
-const mattePreview=$('mattePreview');
+let matteMode='pan',matteUndo=[],matteInitial=null,mattePerson=null,matteZoom=1,matteGhost=false,mattePointers=new Map(),matteGesture=null,mattePending=null,matteStrokeAction=null,matteLast=null,mattePageOverflow='';
+const mattePreview=$('mattePreview'),matteView=$('matteView');
+function matteDraw(){
+ if(!cutout)return;let g=mattePreview.getContext('2d');g.clearRect(0,0,mattePreview.width,mattePreview.height);
+ if(matteGhost){g.save();g.globalAlpha=.30;g.drawImage(cutout.original,0,0);g.restore()}
+ g.drawImage(cutout.canvas,0,0);$('matteUndo').disabled=!matteUndo.length;
+}
 function matteRefresh(){
- if(!cutout)return;mattePreview.width=cutout.canvas.width;mattePreview.height=cutout.canvas.height;mattePreview.getContext('2d').drawImage(cutout.canvas,0,0);mattePreview.style.width=(matteZoom*100)+'%';$('matteUndo').disabled=!matteUndo.length;
+ if(!cutout)return;if(mattePreview.width!==cutout.canvas.width||mattePreview.height!==cutout.canvas.height){mattePreview.width=cutout.canvas.width;mattePreview.height=cutout.canvas.height}
+ matteSize();matteDraw();
+}
+function matteSize(){
+ // Explicit pixel width prevents percentage sizing from folding back when a scrollbar appears.
+ mattePreview.style.width=Math.max(1,Math.round(matteView.clientWidth*matteZoom))+'px';
+ $('matteZoomLevel').value=matteZoom;$('matteZoomValue').value=Number(matteZoom.toFixed(1))+'×';
+}
+function matteSetMode(mode){
+ matteMode=mode;for(const [id,key] of [['mattePan','pan'],['matteErase','erase'],['matteRestore','restore']]){$(id).classList.toggle('active',mode===key);$(id).setAttribute('aria-pressed',String(mode===key))}
+ matteView.style.cursor=mode==='pan'?'grab':'crosshair';
+ $('matteHint').textContent=mode==='pan'?'当前：移动底图 · 单指上下左右拖动；双指缩放':mode==='erase'?'当前：擦除杂边 · 画掉气球、背景等；双指移动或缩放':'当前：恢复人物 · 轻刷恢复发丝、衣服或配饰；双指移动或缩放';
 }
 function matteOpen(){
  if(!cutout)return;if(mattePerson!==cutout){mattePerson=cutout;matteInitial=document.createElement('canvas');matteInitial.width=cutout.canvas.width;matteInitial.height=cutout.canvas.height;matteInitial.getContext('2d').drawImage(cutout.canvas,0,0);matteUndo=[]}
- matteZoom=1;$('matteEditor').hidden=false;matteRefresh();
+ matteZoom=1;matteGhost=false;$('matteGhost').classList.remove('active');$('matteGhost').setAttribute('aria-pressed','false');mattePointers.clear();matteGesture=null;mattePending=null;matteStrokeAction=null;matteLast=null;
+ mattePageOverflow=document.body.style.overflow;document.body.style.overflow='hidden';$('matteEditor').hidden=false;matteSetMode('pan');matteRefresh();matteView.scrollLeft=0;matteView.scrollTop=0;
 }
-function matteSaveUndo(){let c=cutout.canvas;matteUndo.push(c.getContext('2d').getImageData(0,0,c.width,c.height));if(matteUndo.length>3)matteUndo.shift()}
-function matteTouch(e){const b=mattePreview.getBoundingClientRect();return [(e.clientX-b.left)*mattePreview.width/b.width,(e.clientY-b.top)*mattePreview.height/b.height]}
-function matteDab(x,y){const g=cutout.canvas.getContext('2d'),r=Number($('matteBrush').value)*cutout.canvas.width/720/2;
- g.save();g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.clip();if(matteMode==='erase'){g.globalCompositeOperation='destination-out';const grad=g.createRadialGradient(x,y,r*.58,x,y,r);grad.addColorStop(0,'rgba(0,0,0,1)');grad.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}else{g.globalCompositeOperation='source-over';g.drawImage(cutout.original,0,0)}g.restore();
+function matteSaveUndo(){let c=cutout.canvas,s=c.getContext('2d').getImageData(0,0,c.width,c.height);matteUndo.push(s);if(matteUndo.length>3)matteUndo.shift();return s}
+function matteTouch(p){const b=mattePreview.getBoundingClientRect();return [(p.x-b.left)*mattePreview.width/b.width,(p.y-b.top)*mattePreview.height/b.height]}
+function matteRadius(){const b=mattePreview.getBoundingClientRect();return Math.max(1,Number($('matteBrush').value)*mattePreview.width/Math.max(1,b.width)/2)}
+function matteDab(x,y){
+ const c=cutout.canvas,g=c.getContext('2d'),r=matteRadius();g.save();g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.clip();
+ if(matteMode==='erase'){g.globalCompositeOperation='destination-out';const grad=g.createRadialGradient(x,y,r*.55,x,y,r);grad.addColorStop(0,'rgba(0,0,0,1)');grad.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}
+ else{
+  // Restore only within the brush footprint, with a feathered edge. Do not paste a hard-edged patch.
+  let size=Math.max(2,Math.ceil(r*2+2)),tmp=matteDab.buf||(matteDab.buf=document.createElement('canvas'));tmp.width=tmp.height=size;let a=tmp.getContext('2d'),cx=x-r-1,cy=y-r-1;a.drawImage(cutout.original,-cx,-cy);a.globalCompositeOperation='destination-in';let grad=a.createRadialGradient(r+1,r+1,r*.62,r+1,r+1,r);grad.addColorStop(0,'rgba(0,0,0,1)');grad.addColorStop(1,'rgba(0,0,0,0)');a.fillStyle=grad;a.fillRect(0,0,size,size);g.globalCompositeOperation='source-over';g.drawImage(tmp,cx,cy);
+ }
+ g.restore();
 }
-function matteStroke(e){const [x,y]=matteTouch(e);if(matteLast){const [a,b]=matteLast,l=Math.hypot(a-x,b-y),n=Math.min(120,Math.max(1,Math.ceil(l/Math.max(2,Number($('matteBrush').value)/5))));for(let i=1;i<=n;i++)matteDab(a+(x-a)*i/n,b+(y-b)*i/n)}else matteDab(x,y);matteLast=[x,y];const g=mattePreview.getContext('2d');g.clearRect(0,0,mattePreview.width,mattePreview.height);g.drawImage(cutout.canvas,0,0)}
-mattePreview.addEventListener('pointerdown',e=>{if(!cutout)return;e.preventDefault();matteSaveUndo();mattePainting=true;matteLast=null;mattePreview.setPointerCapture(e.pointerId);matteStroke(e)});
-mattePreview.addEventListener('pointermove',e=>{if(mattePainting)matteStroke(e)});function matteEnd(){mattePainting=false;matteLast=null;$('matteUndo').disabled=!matteUndo.length}mattePreview.addEventListener('pointerup',matteEnd);mattePreview.addEventListener('pointercancel',matteEnd);
+function matteStroke(p){const [x,y]=matteTouch(p);if(matteLast){const [a,b]=matteLast,l=Math.hypot(a-x,b-y),n=Math.min(150,Math.max(1,Math.ceil(l/Math.max(1,matteRadius()*.32))));for(let i=1;i<=n;i++)matteDab(a+(x-a)*i/n,b+(y-b)*i/n)}else matteDab(x,y);matteLast=[x,y];matteDraw()}
+function matteZoomTo(z,cx,cy){
+ let b=matteView.getBoundingClientRect();cx=cx??(b.left+matteView.clientWidth/2);cy=cy??(b.top+matteView.clientHeight/2);
+ let old=mattePreview.getBoundingClientRect(),u=(cx-old.left)/Math.max(1,old.width),v=(cy-old.top)/Math.max(1,old.height);
+ matteZoom=Math.max(1,Math.min(4,z));matteSize();
+ let now=mattePreview.getBoundingClientRect();matteView.scrollLeft+=now.left+u*now.width-cx;matteView.scrollTop+=now.top+v*now.height-cy;
+}
+function mattePoint(e){return {x:e.clientX,y:e.clientY}}
+function mattePair(){let [a,b]=[...mattePointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
+function matteStartPinch(){
+ if(matteStrokeAction){cutout.canvas.getContext('2d').putImageData(matteStrokeAction,0,0);if(matteUndo[matteUndo.length-1]===matteStrokeAction)matteUndo.pop();matteDraw()}
+ matteStrokeAction=null;mattePending=null;matteLast=null;matteGesture={kind:'pinch',...mattePair()};
+}
+matteView.addEventListener('pointerdown',e=>{
+ if(!cutout||e.button>0)return;e.preventDefault();matteView.setPointerCapture(e.pointerId);let p=mattePoint(e);mattePointers.set(e.pointerId,p);
+ if(mattePointers.size>=2){matteStartPinch();return}
+ if(matteMode==='pan'){matteGesture={kind:'pan',...p};mattePending=null;return}
+ // Delay paint until movement or release, so a second finger cannot accidentally erase.
+ mattePending=p;matteStrokeAction=null;matteLast=null;matteGesture={kind:'brush'};
+});
+matteView.addEventListener('pointermove',e=>{
+ if(!mattePointers.has(e.pointerId))return;e.preventDefault();let p=mattePoint(e);mattePointers.set(e.pointerId,p);
+ if(mattePointers.size>=2){if(matteGesture?.kind!=='pinch')matteStartPinch();let a=matteGesture,b=mattePair();matteZoomTo(matteZoom*b.d/a.d,a.x,a.y);matteView.scrollLeft-=b.x-a.x;matteView.scrollTop-=b.y-a.y;matteGesture={kind:'pinch',...b};return}
+ if(matteGesture?.kind==='pan'){matteView.scrollLeft-=p.x-matteGesture.x;matteView.scrollTop-=p.y-matteGesture.y;matteGesture={kind:'pan',...p};return}
+ if(matteGesture?.kind==='brush'&&mattePending){if(!matteStrokeAction){if(Math.hypot(p.x-mattePending.x,p.y-mattePending.y)<2)return;matteStrokeAction=matteSaveUndo();matteStroke(mattePending)}matteStroke(p)}
+});
+function matteEnd(e){
+ if(!mattePointers.has(e.pointerId))return;let p=mattePointers.get(e.pointerId);mattePointers.delete(e.pointerId);
+ if(matteGesture?.kind==='brush'&&mattePending&&!matteStrokeAction&&e.type==='pointerup'){matteStrokeAction=matteSaveUndo();matteStroke(p)}
+ if(mattePointers.size===1){let a=[...mattePointers.values()][0];matteGesture={kind:'pan',...a};mattePending=null;matteStrokeAction=null;matteLast=null;return}
+ if(mattePointers.size===0){matteGesture=null;mattePending=null;matteStrokeAction=null;matteLast=null;$('matteUndo').disabled=!matteUndo.length}
+}
+matteView.addEventListener('pointerup',matteEnd);matteView.addEventListener('pointercancel',matteEnd);matteView.addEventListener('lostpointercapture',matteEnd);
+matteView.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();matteZoomTo(matteZoom*Math.exp(-e.deltaY*.003),e.clientX,e.clientY)}},{passive:false});
 $('matteOpen').onclick=$('matteOpenTemplates').onclick=$('matteOpenCreative').onclick=$('matteOpenBottom').onclick=matteOpen;
-for(const mode of ['erase','restore'])$('matte'+(mode==='erase'?'Erase':'Restore')).onclick=()=>{matteMode=mode;$('matteErase').classList.toggle('active',mode==='erase');$('matteRestore').classList.toggle('active',mode==='restore')};
-$('matteUndo').onclick=()=>{if(matteUndo.length){cutout.canvas.getContext('2d').putImageData(matteUndo.pop(),0,0);matteRefresh()}};
-$('matteReset').onclick=()=>{if(!matteInitial)return;matteSaveUndo();let c=cutout.canvas,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(matteInitial,0,0);matteRefresh()};
-$('matteZoom').onclick=()=>{matteZoom=matteZoom===1?2:1;matteRefresh();$('matteZoom').textContent=matteZoom===1?'放大 2×':'恢复原大小'};
-$('matteDone').onclick=()=>{$('matteEditor').hidden=true;filteredCache=null;matteRevision++;portraitCache.clear();setSegStatus('ready',studioEnabled?'✓ 精细抠图已更新 · 16款封面同步刷新':'✓ 精细抠图已更新 · 当前保留原照片背景')};
+$('mattePan').onclick=()=>matteSetMode('pan');$('matteErase').onclick=()=>matteSetMode('erase');$('matteRestore').onclick=()=>matteSetMode('restore');
+$('matteGhost').onclick=()=>{matteGhost=!matteGhost;$('matteGhost').classList.toggle('active',matteGhost);$('matteGhost').setAttribute('aria-pressed',String(matteGhost));matteDraw()};
+$('matteBrush').oninput=()=>{$('matteBrushValue').value=$('matteBrush').value};
+$('matteUndo').onclick=()=>{if(matteUndo.length){cutout.canvas.getContext('2d').putImageData(matteUndo.pop(),0,0);matteDraw()}};
+$('matteReset').onclick=()=>{if(!matteInitial)return;matteSaveUndo();let c=cutout.canvas,g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(matteInitial,0,0);matteDraw()};
+$('matteZoom').onclick=()=>matteZoomTo(matteZoom+.5);$('matteZoomOut').onclick=()=>matteZoomTo(matteZoom-.5);$('matteZoomLevel').oninput=()=>matteZoomTo(Number($('matteZoomLevel').value));
+function matteUpdateBounds(){
+ const c=cutout.canvas,w=c.width,h=c.height,d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1,count=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>85){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);count++}
+ if(count<w*h*.008||x1<=x0||y1<=y0)return false;let p=Math.ceil(Math.max(w,h)*.018);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(w-1,x1+p);y1=Math.min(h-1,y1+p);cutout.bounds=[x0,y0,x1-x0+1,y1-y0+1];return true;
+}
+$('matteDone').onclick=()=>{if(!matteUpdateBounds()){ $('matteHint').textContent='人物剩余太少，请撤销或恢复人物后再完成。';return }$('matteEditor').hidden=true;document.body.style.overflow=mattePageOverflow;filteredCache=null;matteRevision++;portraitCache.clear();setSegStatus('ready',studioEnabled?'✓ 精修已同步 · 16款封面重新匹配':'✓ 精修已更新 · 当前保留原照片背景')};
 </script></body></html>
